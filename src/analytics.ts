@@ -6,6 +6,8 @@
 import type { ToyId } from './i18n'
 
 export const MEASUREMENT_ID = 'G-FZ76Z2ZFKD' // Integ Games property; empty string turns analytics off
+export const GA_ROLLUP_ID = 'G-S3SWEL5RC8' // integ.life all-sites rollup ("Integ Life Portal"), same hits as MEASUREMENT_ID
+const SEND_TO = [MEASUREMENT_ID, GA_ROLLUP_ID]
 
 /** GA page titles, after "Toy · " */
 const TITLES: Record<ToyId, string> = {
@@ -45,7 +47,8 @@ export function startAnalytics(toy: ToyId) {
   gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false })
   const page = { page_location: `https://${host}/`, page_referrer: '', page_title: `Toy · ${TITLES[toy]}` }
   gtag('config', MEASUREMENT_ID, { send_page_view: false, ...page })
-  gtag('event', 'page_view', { send_to: MEASUREMENT_ID, ...page })
+  gtag('config', GA_ROLLUP_ID, { send_page_view: false, ...page })
+  gtag('event', 'page_view', { send_to: SEND_TO, ...page })
   const s = document.createElement('script')
   s.async = true
   s.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
@@ -59,7 +62,7 @@ export function startAnalytics(toy: ToyId) {
 
 /** Gameplay and share events (first touch, big moments, the share funnel). Numbers and fixed words only, never user text. */
 export function track(event: string, params: Record<string, number | string> = {}) {
-  gtag?.('event', event, { send_to: MEASUREMENT_ID, ...params })
+  gtag?.('event', event, { send_to: SEND_TO, ...params })
 }
 
 /** Engagement action kinds (fixed words). One act() per gesture or unit, never per frame. */
