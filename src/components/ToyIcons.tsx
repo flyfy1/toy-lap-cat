@@ -172,6 +172,16 @@ export const IconChop = () => (
   </svg>
 )
 
+/** skip: a flat stone over two ring arcs. */
+export const IconSkip = () => (
+  <svg {...S}>
+    <ellipse cx="13" cy="8" rx="6.5" ry="2.6" />
+    <path d="M4 17.5a8 2.6 0 0 0 16 0" />
+    <path d="M7.5 17.5a4.5 1.4 0 0 0 9 0" />
+    <path d="M3.5 7.5l2 .6M3.8 10.4l2-.2" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -193,4 +203,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   zip: IconZip,
   stamp: IconStamp,
   chop: IconChop,
+  skip: IconSkip,
 }
