@@ -46,7 +46,7 @@ Yes. The purr is synthesised live in the browser with the Web Audio API and foll
 English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese). The language is picked automatically from your browser settings; any other language falls back to English.
 
 **Who made it?**
-Integ Life (integ.life). Lap Cat is one of 32 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts, Snip and Unfold, Pass It Down, Unbothered, Sweep Up, Blow on It, Keep Cool, Wind It Up, Fogged Up, Thread the Needle, Clean Break. More games are at games.integ.life.
+Integ Life (integ.life). Lap Cat is one of 33 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts, Snip and Unfold, Pass It Down, Unbothered, Sweep Up, Blow on It, Keep Cool, Wind It Up, Fogged Up, Thread the Needle, Clean Break, Tangled Again. More games are at games.integ.life.
 
 **Is any personal data collected?**
 No account and no personal data. At most, anonymous usage statistics (page views and play counts) are collected.
@@ -84,4 +84,5 @@ No account and no personal data. At most, anonymous usage statistics (page views
 - [Fogged Up](https://fog.integ.life/): Draw on a fogged bus window in the evening rush. The water runs down through your drawing, and the fog grows back.
 - [Thread the Needle](https://thread.integ.life/): Grandma says your eyes are young. Bring the shaking thread end slowly to the eye of the needle.
 - [Clean Break](https://split.integ.life/): Pull a pair of disposable chopsticks apart. Where you hold and how fast you pull decide the break: clean, or one fat, one thin.
+- [Tangled Again](https://knot.integ.life/): Wired earphones in a tangle on a metro bench. Drag the bends until nothing crosses; three seconds in a pocket and they are tangled again.
 - [Integ Games](https://games.integ.life/): more browser games

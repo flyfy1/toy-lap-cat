@@ -300,6 +300,14 @@ export const IconThread = () => (
   </svg>
 )
 
+/** knot: a cable that loops over itself once and ends in a round earbud */
+export const IconKnot = () => (
+  <svg {...S}>
+    <path d="M2.5 18.5c4 0 7.3-.8 9.9-3.1 2.6-2.3 3.2-5.6 1-7-2.2-1.4-5.1.8-4.4 4.1.7 3.3 4.7 4.8 7.6 1.8 1.4-1.4 1.8-3.4 1.8-5.3" />
+    <circle cx="18.4" cy="5.6" r="2.3" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -334,4 +342,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   fan: IconFan,
   split: IconSplit,
   thread: IconThread,
+  knot: IconKnot,
 }
