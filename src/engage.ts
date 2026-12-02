@@ -6,6 +6,11 @@
 //   engage_milestone {kind, n}: a kind first reaches 1/10/50/100/500/1000 this page session (sent with the next flush).
 //   session_end {active_s, actions, kinds, visit_n}: on hide; active_s and actions are deltas since the last
 //     session_end, kinds is the number of kinds used so far, visit_n the count of distinct days with a visit (max 99).
+//   deep {actions, active_s} (factory standard event): once per page load, when the 10th act() lands (auto_knock,
+//     the passive auto-tapper, does not count); actions is 10, active_s the active seconds so far. Sent at once.
+//   comeback {visit_n} (factory standard event): once per local day per device, on the first load of a day when
+//     this device already visited on an earlier day; visit_n is the day count including today (2..99).
+//     Guarded by the toy-prefixed key `<toy>_comeback` (last day sent); skipped when storage is blocked.
 // Active time: time with input (pointer or key) in the last 5 s while visible, credited to the latest act() kind.
 import { track } from './analytics'
 
@@ -21,17 +26,25 @@ let acts = 0
 let actsSent = 0
 let msAll = 0 // active ms not yet in a session_end
 let visit = 1
+const DEEP = 10 // acts per page load for `deep`
+let deepActs = 0 // acts counted toward DEEP (auto_knock excluded)
+let msTot = 0 // active ms this page load (for deep.active_s)
 
 function act(kind: string) {
   cur = kind
   tot[kind] = (tot[kind] || 0) + 1
   acts++
+  if (kind !== 'auto_knock' && ++deepActs === DEEP) {
+    credit(performance.now())
+    track('deep', { actions: DEEP, active_s: Math.round(msTot / 1000) })
+  }
 }
 
 function credit(t: number) {
   const e = Math.min(t, last + 5000)
   if (e > upto) {
     msAll += e - upto
+    msTot += e - upto
     if (cur) ms[cur] = (ms[cur] || 0) + e - upto
     upto = e
   }
@@ -75,13 +88,18 @@ function hide() {
 }
 
 /** Starts counting; `queued` holds the kinds acted before this chunk loaded. Returns act(). */
-export function startEngage(queued: string[]) {
+export function startEngage(toy: string, queued: string[]) {
   try {
     const d = new Date()
     const day = d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate() // a local-day key, not a date
     const [ld, n] = (localStorage.getItem('integ_visit') || '0,0').split(',').map(Number)
     visit = Math.min(99, ld === day ? n || 1 : n + 1)
     localStorage.setItem('integ_visit', day + ',' + visit)
+    const ck = toy + '_comeback'
+    if (visit >= 2 && ld !== day && Number(localStorage.getItem(ck)) !== day) {
+      localStorage.setItem(ck, String(day))
+      track('comeback', { visit_n: visit })
+    }
   } catch {
     /* storage blocked: visit_n stays 1 */
   }
