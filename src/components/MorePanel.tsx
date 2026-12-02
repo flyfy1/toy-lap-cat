@@ -4,8 +4,8 @@ import { PANEL } from '../names'
 import { IconInfo } from './Icons'
 import { TOY_ICONS } from './ToyIcons'
 
-/** The live toys (crunch, pour, stamp and zip join when they launch). */
-const SITES: LiveId[] = ['charge', 'void', 'smash', 'pop', 'knock', 'purr', 'squish', 'scratch', 'peel', 'twirl', 'yoink', 'silk']
+/** The live toys (pour, stamp and zip join when they launch). */
+const SITES: LiveId[] = ['charge', 'void', 'smash', 'pop', 'knock', 'purr', 'squish', 'scratch', 'peel', 'twirl', 'yoink', 'silk', 'crunch']
 
 /** The open More menu: every live toy with its glyph, How to play, games.integ.life, lab.integ.life (portal_go
  *  {from, to: lab, obj: more}; the lab's kit.js sends portal_arrive for ?from=<toy>). Its own chunk (names.ts and

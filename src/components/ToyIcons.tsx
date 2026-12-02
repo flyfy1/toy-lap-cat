@@ -80,11 +80,12 @@ export const IconPeel = () => (
   </svg>
 )
 
-/** crunch: a ball with a three-way crack. */
+/** crunch: a rounded block, its crust cracked off one corner. */
 export const IconCrunch = () => (
   <svg {...S}>
-    <circle cx="12" cy="12" r="8.4" />
-    <path d="M12 12 9.4 6.4M12 12l5.9 1.2M12 12l-1.6 6.1" />
+    <path d="M13 5h5a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4" />
+    <path d="M3 12V8a3 3 0 0 1 3-3h4l1.4 2.6L9 9.4l1.8 2.2L8 13.8" />
+    <path d="M6.6 9h.01M16.5 9.5h.01M14 14.5h.01M17.5 15.5h.01" />
   </svg>
 )
 
@@ -155,4 +156,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   twirl: IconTwirl,
   yoink: IconYoink,
   silk: IconSilk,
+  crunch: IconCrunch,
 }
