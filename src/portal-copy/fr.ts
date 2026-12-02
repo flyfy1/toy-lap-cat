@@ -44,4 +44,10 @@ export default {
   'sweep-coin': ['Un jeton sous le canapé. À côté, il en faut un.', 'Gratter', 'C’est ce jeton. Gratte avec.'],
   'blow-tv': ['Taper dessus ne sert à rien. À côté, on casse.', 'Casser', 'Un écran, c’est du verre aussi. Celui-ci se casse.', 'PAS DE SIGNAL'],
   'blow-dust': ['La poussière va bien quelque part. Il y a un trou.', 'Aller voir', 'La poussière finit ici. Ta chaussette aussi.'],
+  'fan-slap': ['Taper sur la table n’a rien changé. À côté, du bois.', 'Frapper', 'Range l’éventail. La colère part à petits coups.'],
+  'fan-shell': ['Les coques sont par terre. Chez grand-mère.', 'Balayer', 'Ce sont les coques que tu as éventées du bureau.'],
+  'hop-fall': ['Tout ce qui tombe finit au même endroit.', 'Aller voir', 'La grenouille n’est pas ici. La maîtresse l’a prise.'],
+  'hop-cart': ['Une cartouche dans la trousse. L’image saute.', 'Souffler', 'Celle de ton voisin. Souffle d’abord, puis insère.'],
+  'fog-cat': ['Un chat à cette fenêtre. Pas de buée chez lui.', 'Caresser', 'Celui que tu as vu du bus. Cette fois, tu l’atteins.'],
+  'fog-tap': ['On ne tape pas sur la vitre du bus. À côté, on casse.', 'Casser', 'Ce n’est pas une vitre de bus. Le chauffeur ne voit rien.', 'LUNDI'],
 } satisfies Copy

@@ -3,7 +3,8 @@
 // knock 功德结算单, smash 事故认定书, squish 谅解书, scratch 兑奖凭证 / 中奖凭证, charge 血压测量单, pop 快递签收单,
 // void 失物招领, peel 撕膜证明, purr (its own receipt), stamp 批阅日报, zip 保暖验收单, pour 倒酒技术鉴定书, boom 违规燃放告知单,
 // chop 刀工鉴定书, scoop 吃瓜记录, skip 水漂记录, roll 饺子皮鉴定, pan 包浆鉴定书, snip 窗花一张, clack 压力传导报告,
-// stack 情绪稳定证明, sweep 值日表, blow 维修记录, and the default document a toy falls back to before it has data.
+// stack 情绪稳定证明, sweep 值日表, blow 维修记录, fan 降火记录, hop 检讨书, fog 车窗留言, and the default document a toy
+// falls back to before it has data.
 import { locale, toyHost, tx, type Locale, type ToyId } from './i18n'
 import { MINE, bunQuery, canon, catQuery, encodeWords, hopOut, landing, live, stats, store, type Method, type Peak } from './share'
 
@@ -2003,6 +2004,173 @@ export function blowLender(): string {
   return blowName(new URLSearchParams(location.search).get('n'))
 }
 
+// batch 7 (2026-12, specs /tmp/agent-tasks/toys-batch7/new-1.md, new-2.md, new-3.md section 9): fan, hop, fog
+
+/** fan: 降火记录 / Cooling Record. data {c tags cleared, o opens, s slaps}; the player's own leaf words are in stats.words
+ *  (one entry; they ride the shared ?w= branch of the link, and are the verdict when typed on this device). */
+const FAN = {
+  en: {
+    title: 'Cooling Record',
+    fanned: ['Questions fanned away', '{c}'], opened: ['Fan opened', '{o}'], temper: ['Temper', 'down'],
+    v: 'Keep cool.',
+    small: 'This fan accepts no liability for relatives.',
+    done: 'I fanned away {c} questions. Borrow the fan; the words can be changed:',
+    invite: 'A folding fan. Open it and it says KEEP COOL:',
+    back: 'Let me fan too',
+  },
+  'zh-CN': {
+    title: '降火记录',
+    fanned: ['扇走问题', '{c} 个'], opened: ['开扇', '{o} 次'], temper: ['火气', '已降'],
+    v: '莫生气。',
+    small: '本扇不对亲戚负责。',
+    done: '我扇走了 {c} 个问题。扇子借你，上面的字可以改：',
+    invite: '一把折扇，打开写着「莫生气」：',
+    back: '我也扇一下',
+  },
+  es: {
+    title: 'Registro de calma',
+    fanned: ['Preguntas abanicadas', '{c}'], opened: ['Aperturas del abanico', '{o}'], temper: ['Enfado', 'a la baja'],
+    v: 'Con calma.',
+    small: 'Este abanico no se hace responsable de los parientes.',
+    done: 'Me he quitado de encima {c} preguntas a golpe de abanico. Te lo presto; las palabras se pueden cambiar:',
+    invite: 'Un abanico plegable. Ábrelo y dice CON CALMA:',
+    back: 'Déjame abanicar',
+  },
+  fr: {
+    title: 'Relevé de calme',
+    fanned: ['Questions éventées', '{c}'], opened: ['Éventail ouvert', '{o} fois'], temper: ['Colère', 'en baisse'],
+    v: 'Zen, zen.',
+    small: 'Cet éventail décline toute responsabilité envers la famille.',
+    done: 'J’ai chassé {c} questions d’un coup d’éventail. Je vous le prête ; les mots se changent :',
+    invite: 'Un éventail pliant. Ouvert, il dit ZEN, ZEN :',
+    back: 'Moi aussi, j’évente',
+  },
+  ja: {
+    title: '鎮火記録',
+    fanned: ['あおいで飛ばした質問', '{c} 件'], opened: ['扇子を開いた', '{o} 回'], temper: ['怒り', '鎮火済み'],
+    v: '怒らない。',
+    small: '本扇子は親戚について一切責任を負いません。',
+    done: '親戚の質問を {c} 件あおいで飛ばした。扇子を貸すね、字は書き換えられる：',
+    invite: '折りたたみの扇子。開くと「怒らない」：',
+    back: '私もあおぐ',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** hop: 检讨书 / Letter of Apology. data {l times over the line, f falls, b longest run in hops}; `v_fall` once it has
+ *  fallen off the far edge (f > 0). */
+const HOP = {
+  en: {
+    title: 'Letter of Apology',
+    over: ['Over the line', '{l}'], taken: ['Confiscated', '{f}'], best: ['Longest run', '{b} hops'],
+    v: 'It will not happen again.', v_fall: 'It will not happen again. Except at six and a half turns.',
+    small: 'Parent’s signature: ________',
+    done: 'My frog crossed the desk line {l} times. How many turns to stop on it:',
+    invite: 'A tin frog, a school desk and a chalk line down the middle:',
+    back: 'Let me wind it',
+  },
+  'zh-CN': {
+    title: '检讨书',
+    over: ['过线', '{l} 次'], taken: ['被没收', '{f} 次'], best: ['最远', '{b} 下'],
+    v: '保证不再犯。', v_fall: '保证不再犯。上满六圈半那次除外。',
+    small: '家长签字：________',
+    done: '我的青蛙过了三八线 {l} 次。你上几圈能压线：',
+    invite: '一只铁皮青蛙，一张课桌，一条三八线：',
+    back: '我也上一圈',
+  },
+  es: {
+    title: 'Carta de disculpa',
+    over: ['Veces que pasó la raya', '{l}'], taken: ['Requisas', '{f}'], best: ['Carrera más larga', '{b} saltos'],
+    v: 'No volverá a pasar.', v_fall: 'No volverá a pasar. Salvo con seis vueltas y media.',
+    small: 'Firma del padre o la madre: ________',
+    done: 'Mi rana pasó la raya del pupitre {l} veces. A ver con cuántas vueltas se para justo encima:',
+    invite: 'Una rana de hojalata, un pupitre y una raya de tiza en medio:',
+    back: 'Déjame darle cuerda',
+  },
+  fr: {
+    title: 'Lettre d’excuses',
+    over: ['Ligne franchie', '{l} fois'], taken: ['Confisquée', '{f} fois'], best: ['Plus longue course', '{b} sauts'],
+    v: 'Ça ne se reproduira plus.', v_fall: 'Ça ne se reproduira plus. Sauf à six tours et demi.',
+    small: 'Signature des parents : ________',
+    done: 'Ma grenouille a franchi la ligne du pupitre {l} fois. Combien de tours pour qu’elle s’arrête pile dessus :',
+    invite: 'Une grenouille en fer-blanc, un pupitre et une ligne à la craie au milieu :',
+    back: 'La remonter à mon tour',
+  },
+  ja: {
+    title: '反省文',
+    over: ['線を越えた', '{l} 回'], taken: ['没収', '{f} 回'], best: ['最長', '{b} 跳び'],
+    v: 'もう二度としません。', v_fall: 'もう二度としません。六回半巻いたときを除いて。',
+    small: '保護者のサイン：________',
+    done: 'ブリキのカエルが机の真ん中の線を {l} 回越えた。何回巻けば線の上で止まるか：',
+    invite: 'ブリキのカエルと、学校の机と、真ん中にチョークの線：',
+    back: '私も巻く',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** hop's link: ?l=<times over the line, 0–999> */
+export const hopQuery = (line: number) => `?l=${Math.max(0, Math.min(999, Math.floor(line)))}`
+/** hop: the sender's times over the line (?l=), when this visit is a recipient's; anything not ^\d{1,3}$ is ignored. */
+export function hopRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,3}$/.exec(new URLSearchParams(location.search).get('l') || '')
+  return m ? Number(m[0]) : null
+}
+
+/** fog: 车窗留言 / Note on a Bus Window. data {s strokes, h stop signs read (of 5), d drips that reached the bottom}; the
+ *  words from the text box are in stats.words (they ride the shared ?w= branch of the link). `done0` when no words are
+ *  set, by the same test as the link, so the line never promises words the link does not carry. */
+const FOG = {
+  en: {
+    title: 'Note on a Bus Window',
+    strokes: ['Strokes', '{s}'], drips: ['Drops that reached the bottom', '{d}'], signs: ['Stop signs read', '{h} / 5'],
+    v: 'Glass remembers.',
+    small: 'Writing fades in about forty seconds.',
+    done: 'I drew this on a fogged bus window. There are words on the glass for you:',
+    done0: 'I drew this on a fogged bus window. The fog is back; your turn:',
+    invite: 'A fogged-up bus window you can write on with a finger:',
+    back: 'Let me wipe too',
+  },
+  'zh-CN': {
+    title: '车窗留言',
+    strokes: ['擦了', '{s} 笔'], drips: ['流到底的水', '{d} 滴'], signs: ['看清的站牌', '{h} / 5'],
+    v: '玻璃记得。',
+    small: '字迹约四十秒后消失。',
+    done: '我在起雾的车窗上画了这个。玻璃上有字留给你：',
+    done0: '我在起雾的车窗上画了这个。雾已经回来了，你再擦：',
+    invite: '一块起雾的公交车窗，可以用手指写字：',
+    back: '我也擦一块',
+  },
+  es: {
+    title: 'Nota en la ventanilla',
+    strokes: ['Trazos', '{s}'], drips: ['Gotas que llegaron abajo', '{d}'], signs: ['Paradas leídas', '{h} / 5'],
+    v: 'El cristal se acuerda.',
+    small: 'Lo escrito se borra en unos cuarenta segundos.',
+    done: 'Dibujé esto en la ventanilla empañada del autobús. En el cristal hay palabras para ti:',
+    done0: 'Dibujé esto en la ventanilla empañada del autobús. El vaho ha vuelto; te toca:',
+    invite: 'Una ventanilla de autobús empañada en la que se escribe con el dedo:',
+    back: 'Déjame limpiar también',
+  },
+  fr: {
+    title: 'Mot sur une vitre de bus',
+    strokes: ['Traits', '{s}'], drips: ['Gouttes arrivées en bas', '{d}'], signs: ['Arrêts lus', '{h} / 5'],
+    v: 'Le verre se souvient.',
+    small: 'L’écriture s’efface en une quarantaine de secondes.',
+    done: 'J’ai dessiné ça sur une vitre de bus embuée. Il y a des mots pour vous sur le verre :',
+    done0: 'J’ai dessiné ça sur une vitre de bus embuée. La buée est revenue ; à vous :',
+    invite: 'Une vitre de bus embuée, sur laquelle on écrit du doigt :',
+    back: 'Moi aussi, j’essuie',
+  },
+  ja: {
+    title: 'バスの窓の伝言',
+    strokes: ['なぞった', '{s} 筆'], drips: ['下まで流れたしずく', '{d} 滴'], signs: ['読めた停留所', '{h} / 5'],
+    v: 'ガラスは覚えている。',
+    small: '文字は約四十秒で消えます。',
+    done: 'くもったバスの窓にこれを描いた。ガラスにあなたへの言葉がある：',
+    done0: 'くもったバスの窓にこれを描いた。くもりが戻ったから、次はあなた：',
+    invite: '指で字が書ける、くもったバスの窓：',
+    back: '私もふく',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
 // ---------- looks (the toy's own surface and paper) ----------
 
 const DARK: Look = { surface: ['#1b1b22', '#0c0c12'], grain: 'rgba(255,255,255,0.025)', paper: '#F7F4EC', ink: '#22201C', faint: 'rgba(34,32,28,0.5)', accent: '#22201C', accent2: 'rgba(34,32,28,0.35)' }
@@ -2033,6 +2201,9 @@ const LOOKS: Partial<Record<ToyId, Look>> = {
   stack: { surface: ['#3C4A60', '#232C3B'], grain: 'rgba(255,255,255,0.03)', paper: '#FBF6EA', ink: '#2B1C10', faint: 'rgba(43,28,16,0.5)', accent: '#E07A12', accent2: 'rgba(43,28,16,0.3)' },
   sweep: { surface: ['#8E9A8C', '#6F7A6E'], grain: 'rgba(255,255,255,0.04)', paper: '#FBF6EA', ink: '#2B2A28', faint: 'rgba(43,42,40,0.5)', accent: '#B3261E', accent2: 'rgba(43,42,40,0.3)' },
   blow: { surface: ['#2A2830', '#131218'], grain: 'rgba(255,255,255,0.03)', paper: '#F1EAD6', ink: '#2B2620', faint: 'rgba(43,38,32,0.5)', accent: '#8E1F24', accent2: '#C9A24A' },
+  fan: { surface: ['#3A4038', '#262B25'], grain: 'rgba(255,255,255,0.03)', paper: '#F3EAD6', ink: '#1E1A16', faint: 'rgba(30,26,22,0.5)', accent: '#B5281C', accent2: 'rgba(30,26,22,0.3)' },
+  hop: { surface: ['#C49A5A', '#8F6A3A'], grain: 'rgba(60,40,10,0.05)', paper: '#FBF7EA', ink: '#23324F', faint: 'rgba(35,50,79,0.5)', accent: '#C0392B', accent2: 'rgba(35,50,79,0.3)' },
+  fog: { surface: ['#1B2740', '#0E1420'], grain: 'rgba(255,255,255,0.03)', paper: '#E9EEF2', ink: '#1A2230', faint: 'rgba(26,34,48,0.5)', accent: '#C8452E', accent2: 'rgba(26,34,48,0.3)' },
 }
 const look = (toy: ToyId) => LOOKS[toy] ?? LOOKS.purr!
 
@@ -2052,7 +2223,8 @@ const GIFT_PAGE: ToyId[] = ['knock', 'smash', 'scratch', 'squish', 'purr']
 export function shareUrl(toy: ToyId, method?: Method): string {
   let q = ''
   if (toy === 'scratch' && stats.words?.length) q = `?g=${b64u(stats.words.join(','))}`
-  else if ((toy === 'smash' || toy === 'knock' || toy === 'stamp' || toy === 'clack' || toy === 'stack') && stats.words?.length) q = `?w=${encodeWords(stats.words)}`
+  // fan (its leaf words) and fog (the words on the glass) carry theirs here too; without words, the plain link
+  else if ((toy === 'smash' || toy === 'knock' || toy === 'stamp' || toy === 'clack' || toy === 'stack' || toy === 'fan' || toy === 'fog') && stats.words?.length) q = `?w=${encodeWords(stats.words)}`
   else if (toy === 'purr') q = catQuery(stats.name || '', stats.coat || '')
   // blow: the lender's typed name (stats.name), as purr and squish carry theirs; the plain link without one
   else if (toy === 'blow') q = blowQuery(stats.name || '')
@@ -2081,6 +2253,8 @@ export function shareUrl(toy: ToyId, method?: Method): string {
   // clack: its names ride the shared ?w= branch above; the sender's hits follow as &h= (or ?h= alone)
   // sweep: the sender's pieces under the sofa
   else if (toy === 'sweep' && store.done && store.peak?.data.u) q = sweepQuery(store.peak.data.u)
+  // hop: the sender's times over the line (none: the plain link)
+  else if (toy === 'hop' && store.done && store.peak?.data.l) q = hopQuery(store.peak.data.l)
   if (toy === 'clack' && store.done && store.peak?.data.h) q += `${q ? '&' : '?'}${clackQuery(store.peak.data.h)}`
   // stack: its labels ride the shared ?w= branch above; the sender's best height follows as &e= (or ?e= alone)
   if (toy === 'stack' && store.done && store.peak?.data.n) q += `${q ? '&' : '?'}${stackQuery(store.peak.data.n)}`
@@ -2236,6 +2410,23 @@ export function shareText(toy: ToyId): string {
       const p = store.peak?.data
       return store.done && p?.c ? fill(T.done, { b: p.b ?? 0, c: p.c }) : T.invite
     }
+    case 'fan': {
+      const T = FAN[locale]
+      const p = store.peak?.data
+      return store.done && p?.c ? fill(T.done, { c: p.c }) : T.invite
+    }
+    case 'hop': {
+      const T = HOP[locale]
+      const p = store.peak?.data
+      // a peak with nothing over the line yet (a first stop on it, a flip) keeps the invite, not "0 times"
+      return store.done && p?.l ? fill(T.done, { l: p.l }) : T.invite
+    }
+    case 'fog': {
+      const T = FOG[locale]
+      const p = store.peak?.data
+      // words or not: the same test as the ?w= link
+      return store.done && (p?.s || p?.h) ? (stats.words?.length ? T.done : T.done0) : T.invite
+    }
     default:
       return (n && tx(`share_${toy}_stat`, { n })) || tx(`share_${toy}`)
   }
@@ -2258,6 +2449,9 @@ export function primaryLabel(toy: ToyId) {
   if (toy === 'stack' && store.done && (stackRival() !== null || landing.kind === 'words')) return STACK[locale].back
   if (toy === 'sweep' && store.done && sweepRival() !== null) return SWEEP[locale].back
   if (toy === 'blow' && store.done && blowLender()) return BLOW[locale].back
+  if (toy === 'fan' && store.done && landing.kind === 'words') return FAN[locale].back
+  if (toy === 'hop' && store.done && hopRival() !== null) return HOP[locale].back
+  if (toy === 'fog' && store.done && landing.kind === 'words') return FOG[locale].back
   return toy === 'purr' ? PURR[locale].reply : S.reply
 }
 
@@ -2655,6 +2849,40 @@ function blowDoc(p: Record<string, number>): Doc {
   return { look: look('blow'), title: T.title, rows, focus: 0.3, verdict: inQuotes(T.v), small: T.small, call: S.call, host: 'cart.integ.life' }
 }
 
+// batch 7: as batch 6, each falls back to defaultDoc while the toy has no data yet
+
+function fanDoc(p: Record<string, number>): Doc {
+  const T = FAN[locale]
+  const rows: [string, string][] = [
+    [T.fanned[0], fill(T.fanned[1], { c: p.c ?? 0 })],
+    [T.opened[0], fill(T.opened[1], { o: p.o ?? 0 })],
+    [T.temper[0], T.temper[1]],
+  ]
+  // the verdict is the leaf: the player's own words when typed on this device (never a sender's), otherwise 莫生气
+  const w = stats.words?.length && authored() ? stats.words[0] : ''
+  return { look: look('fan'), title: T.title, rows, focus: 0.5, verdict: inQuotes(w ? quote(w) : T.v), small: T.small, call: S.call, host: 'fan.integ.life' }
+}
+
+function hopDoc(p: Record<string, number>): Doc {
+  const T = HOP[locale]
+  const rows: [string, string][] = [
+    [T.over[0], fill(T.over[1], { l: p.l ?? 0 })],
+    [T.taken[0], fill(T.taken[1], { f: p.f ?? 0 })],
+    [T.best[0], fill(T.best[1], { b: p.b ?? 0 })],
+  ]
+  return { look: look('hop'), title: T.title, rows, focus: 0.45, verdict: inQuotes(p.f ? T.v_fall : T.v), small: T.small, call: S.call, host: 'hop.integ.life' }
+}
+
+function fogDoc(p: Record<string, number>): Doc {
+  const T = FOG[locale]
+  const rows: [string, string][] = [
+    [T.strokes[0], fill(T.strokes[1], { s: p.s ?? 0 })],
+    [T.drips[0], fill(T.drips[1], { d: p.d ?? 0 })],
+    [T.signs[0], fill(T.signs[1], { h: Math.max(0, Math.min(5, p.h ?? 0)) })],
+  ]
+  return { look: look('fog'), title: T.title, rows, focus: 0.5, verdict: inQuotes(T.v), small: T.small, call: S.call, host: 'fog.integ.life' }
+}
+
 /** Every toy without its own document yet: its name and its current share line. */
 function defaultDoc(toy: ToyId): Doc {
   const line = strip(shareText(toy)).replace(/\s*[:：]\s*$/, '')
@@ -2692,6 +2920,11 @@ export function buildDoc(toy: ToyId, peak: Peak | null): Doc {
     if (toy === 'stack' && p.n) return stackDoc(p)
     if (toy === 'sweep' && (p.p || p.u || p.r || p.l)) return sweepDoc(p)
     if (toy === 'blow' && p.c) return blowDoc(p)
+    // fan: a clear or an open (a peakEvery peak before either falls back); hop: any run leaves a best (b), a line or a
+    // fall; fog: a stroke or a sign read
+    if (toy === 'fan' && (p.c || p.o)) return fanDoc(p)
+    if (toy === 'hop' && (p.l || p.f || p.b)) return hopDoc(p)
+    if (toy === 'fog' && (p.s || p.h)) return fogDoc(p)
   }
   return (toy === 'scratch' && scratchDoc(p)) || defaultDoc(toy)
 }

@@ -12,8 +12,8 @@ export type Locale = (typeof LOCALES)[number]
 export type LiveId = 'charge' | 'void' | 'smash' | 'pop' | 'knock' | 'purr' | 'squish' | 'scratch' | 'peel' | 'twirl' | 'yoink' | 'silk' | 'crunch' | 'pour' | 'scoop' | 'boom' | 'zip' | 'stamp' | 'chop' | 'skip' | 'pan' | 'roll' | 'clack' | 'snip' | 'stack' | 'blow' | 'sweep'
 /** Every toy id. Each toy keeps its own name (name_<id>, five languages) in its strings.ts; at launch it joins
  *  LiveId and names.ts, the More menu, and Icons TOY_ICONS. Batch 5 (2026-12): clack and snip live. Batch 6 (2026-12):
- *  stack, blow (cart.integ.life) and sweep live. */
-export type ToyId = LiveId
+ *  stack, blow (cart.integ.life) and sweep live. Batch 7 (2026-12, not live yet): fan, hop, fog. */
+export type ToyId = LiveId | 'fan' | 'hop' | 'fog'
 /** A toy's host: the subdomain is the id, except blow, which lives at cart.integ.life (lead, 2026-12-02). */
 export const toyHost = (toy: ToyId) => `${toy === 'blow' ? 'cart' : toy}.integ.life`
 

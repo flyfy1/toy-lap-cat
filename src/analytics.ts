@@ -38,6 +38,9 @@ const TITLES: Record<ToyId, string> = {
   stack: 'Unbothered',
   sweep: 'Sweep Up',
   blow: 'Blow on It',
+  fan: 'Keep Cool',
+  hop: 'Wind It Up',
+  fog: 'Fogged Up',
 }
 
 type W = Window & { dataLayer?: unknown[] }
@@ -107,6 +110,9 @@ export type ActKind =
   | 'place' | 'topple' | 'yawn' // stack
   | 'sweep' | 'dump' | 'under' // sweep
   | 'breath' | 'boot' | 'slap' // blow
+  | 'spread' | 'snap' | 'wave' // fan
+  | 'wind' | 'hop' | 'flip' // hop
+  | 'wipe' | 'drip' | 'ghost' // fog
 
 let eng: ((kind: string) => void) | null = null
 const queued: string[] = []

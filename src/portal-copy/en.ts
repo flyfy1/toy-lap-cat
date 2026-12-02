@@ -44,4 +44,10 @@ export default {
   'sweep-coin': ['A token under the sofa. Next door needs one.', 'Scratch', 'This is the token. Scratch with it.'],
   'blow-tv': ['Slaps won’t fix it. Next door, you can smash.', 'Go smash', 'A TV screen is glass too. This one you may break.', 'NO SIGNAL'],
   'blow-dust': ['The dust has to go somewhere. There is a hole.', 'Go look', 'The dust ends up here. So does your sock.'],
+  'fan-slap': ['Slapping the desk did not help. Try wood.', 'Knock', 'Put the fan away. Knock it out, one tap at a time.'],
+  'fan-shell': ['The shells are on the floor. Grandma’s floor.', 'Sweep', 'These are the shells you fanned off the desk.'],
+  'hop-fall': ['Things that fall off all end up in one place.', 'Go look', 'The frog is not here. The teacher has it.'],
+  'hop-cart': ['A game cartridge in the pencil case. Glitchy.', 'Blow', 'The one from your deskmate. Blow first, then insert.'],
+  'fog-cat': ['A cat in that window. No fog on its side.', 'Pet it', 'The one you saw from the bus. This time you can reach.'],
+  'fog-tap': ['Not the bus window. Next door you can smash.', 'Go smash', 'This is not a bus window. The driver cannot see you.', 'MONDAY'],
 } satisfies Copy

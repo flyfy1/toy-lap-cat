@@ -44,4 +44,10 @@ export default {
   'sweep-coin': ['Una ficha bajo el sofá. Al lado hace falta una.', 'Rascar', 'Es esta ficha. Rasca con ella.'],
   'blow-tv': ['Darle golpes no sirve. Al lado se puede romper.', 'Romper', 'Una pantalla también es vidrio. Esta sí se rompe.', 'SIN SEÑAL'],
   'blow-dust': ['El polvo tiene que ir a algún sitio. Hay un agujero.', 'Ir a ver', 'El polvo acaba aquí. Tu calcetín también.'],
+  'fan-slap': ['Golpear la mesa no ayudó. Al lado hay madera.', 'Golpear', 'Guarda el abanico. El enfado se va a golpecitos.'],
+  'fan-shell': ['Las cáscaras están en el suelo. El de la abuela.', 'Barrer', 'Son las cáscaras que abanicaste de la mesa.'],
+  'hop-fall': ['Todo lo que se cae acaba en el mismo sitio.', 'Ir a ver', 'La rana no está aquí. La tiene la maestra.'],
+  'hop-cart': ['Hay un cartucho en el estuche. Sale con rayas.', 'Soplar', 'El de tu compañero. Primero sopla, luego mételo.'],
+  'fog-cat': ['Un gato en esa ventana. Allí no hay vaho.', 'Acariciar', 'El que viste desde el autobús. Ahora sí llegas.'],
+  'fog-tap': ['La ventanilla no se golpea. Al lado se puede romper.', 'Romper', 'Esto no es una ventanilla. El conductor no te ve.', 'LUNES'],
 } satisfies Copy
