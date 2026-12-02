@@ -46,7 +46,7 @@ Yes. The purr is synthesised live in the browser with the Web Audio API and foll
 English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese). The language is picked automatically from your browser settings; any other language falls back to English.
 
 **Who made it?**
-Integ Life (integ.life). Lap Cat is one of 35 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts, Snip and Unfold, Pass It Down, Unbothered, Sweep Up, Blow on It, Keep Cool, Wind It Up, Fogged Up, Thread the Needle, Clean Break, Tangled Again, Keep It Up, Still Up?. More games are at games.integ.life.
+Integ Life (integ.life). Lap Cat is one of 36 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts, Snip and Unfold, Pass It Down, Unbothered, Sweep Up, Blow on It, Keep Cool, Wind It Up, Fogged Up, Thread the Needle, Clean Break, Tangled Again, Keep It Up, Still Up?, It'll Fit. More games are at games.integ.life.
 
 **Is any personal data collected?**
 No account and no personal data. At most, anonymous usage statistics (page views and play counts) are collected.
@@ -87,4 +87,5 @@ No account and no personal data. At most, anonymous usage statistics (page views
 - [Tangled Again](https://knot.integ.life/): Wired earphones in a tangle on a metro bench. Drag the bends until nothing crosses; three seconds in a pocket and they are tangled again.
 - [Keep It Up](https://kick.integ.life/): Ten minutes between classes. Tap under the falling feather shuttlecock to kick it back up, and keep the count going.
 - [Still Up?](https://sneak.integ.life/): Reading on your phone under the quilt. Hold to read, and go dark when the corridor light comes on under the door.
+- [It'll Fit](https://pack.integ.life/): Packing the car boot at the end of the New Year visit. Every time you slam it shut, Mum brings one more thing.
 - [Integ Games](https://games.integ.life/): more browser games

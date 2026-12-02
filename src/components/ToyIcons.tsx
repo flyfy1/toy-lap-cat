@@ -326,6 +326,15 @@ export const IconSneak = () => (
   </svg>
 )
 
+/** pack: an open box from the front, its flaps out, one square thing sticking up out of it */
+export const IconPack = () => (
+  <svg {...S}>
+    <path d="M3.5 11.5h17l-1.2 9h-14.6Z" />
+    <path d="M3.5 11.5 1.8 8.6M20.5 11.5l1.7-2.9" />
+    <path d="M8.5 11.5V5.2c0-.4.3-.7.7-.7h5.6c.4 0 .7.3.7.7v6.3" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -363,4 +372,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   knot: IconKnot,
   kick: IconKick,
   sneak: IconSneak,
+  pack: IconPack,
 }
