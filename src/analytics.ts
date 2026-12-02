@@ -44,6 +44,9 @@ const TITLES: Record<ToyId, string> = {
   thread: 'Thread the Needle',
   split: 'Clean Break',
   knot: 'Tangled Again',
+  kick: 'Keep It Up',
+  sneak: 'Still Up?',
+  pack: "It'll Fit",
 }
 
 type W = Window & { dataLayer?: unknown[] }
@@ -119,6 +122,9 @@ export type ActKind =
   | 'thread' | 'fray' | 'twist' // thread
   | 'split' | 'perfect' | 'behead' // split
   | 'nudge' | 'untangle' | 'pocket' // knot
+  | 'kick' | 'drop' | 'bell' // kick
+  | 'read' | 'duck' | 'caught' // sneak
+  | 'load' | 'turn' | 'slam' // pack
 
 let eng: ((kind: string) => void) | null = null
 const queued: string[] = []

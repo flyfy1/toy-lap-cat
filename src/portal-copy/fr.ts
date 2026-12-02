@@ -56,4 +56,10 @@ export default {
   'split-sleeve': ['Un étui vide. À côté, un film à décoller.', 'Décoller', 'Plus d’étuis. Ce film devrait t’occuper.'],
   'knot-lint': ['Une peluche de poche. Elle a tout vu.', 'Aller voir', 'Tout ce qui traîne dans une poche finit ici.'],
   'knot-bud': ['Démêlé. Dans les écouteurs, ça ronronne.', 'Écouter', 'Le ronron dans tes écouteurs venait d’ici.'],
+  'kick-door': ['Ici, personne ne répond. À côté, chaque coup compte.', 'Frapper', 'Celui-ci répond à chaque coup. Et ça porte chance.'],
+  'kick-roof': ['Là-haut, ils ne redescendent pas. Ils vont ailleurs.', 'Aller voir', 'Tout ce qui finit en haut d’une porte arrive ici.'],
+  'sneak-cat': ['Le chat ne dort pas non plus. Il a dormi le jour.', 'Caresser', 'Vous êtes réveillés tous les deux. Il ne dira rien.'],
+  'sneak-phone': ['Téléphone confisqué. À côté, un neuf, encore filmé.', 'Décoller', 'Celui-ci, personne ne le confisque. Le film est dessus.'],
+  'pack-orange': ['Trop de mandarines. Un capybara a de la place.', 'Empiler', 'Les mandarines en trop. Sa tête est libre.'],
+  'pack-eggs': ['On n’écrase pas les œufs. À côté, on peut.', 'Croquer', 'Écrase tant que tu veux. Maman n’est pas là.'],
 } satisfies Copy

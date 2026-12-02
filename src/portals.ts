@@ -72,14 +72,21 @@ const LINKS: Link[] = [
   ['fog', 'cat', 'purr', 2, 'say', '#FFF9F0', '#4A3A2C', 'up'],
   ['fog', 'tap', 'smash', 1, 'tag', '#E9EEF2', '#7E150F', 'down'],
   // batch 8 (2026-12): sources at the left end of the site order, links out only; inert until the toy calls offer().
-  // Site order (every link points right, smash is the end): elements · thread · split · knot · fan · hop · fog · stack · sweep · blow · snip · clack ·
-  // skip · roll · pan · stamp · zip · pour · boom · chop · scoop · charge · peel · void · twirl · scratch · knock · pop · squish · crunch · yoink · silk · purr · smash
   ['thread', 'tin', 'crunch', 2, 'tag', '#FFF8EA', '#3A2A1C', 'up'],
   ['thread', 'cushion', 'squish', 2, 'tag', '#FFF8F6', '#5A3440', 'up'],
   ['split', 'good', 'stamp', 1, 'tag', '#FBFAF5', '#2B2A28', 'right'],
   ['split', 'sleeve', 'peel', 2, 'tag', '#FFFFFF', '#8E1F24', 'left'],
   ['knot', 'lint', 'void', 2, 'tag', '#F1EEE4', '#2E2E2C', 'down'],
   ['knot', 'bud', 'purr', 1, 'say', '#FFF9F0', '#4A3A2C', 'up'],
+  // batch 9 (2026-12): sources at the left end of the site order, links out only; inert until the toy calls offer().
+  // Site order (every link points right, smash is the end): elements · kick · sneak · pack · thread · split · knot · fan · hop · fog · stack · sweep · blow ·
+  // snip · clack · skip · roll · pan · stamp · zip · pour · boom · chop · scoop · charge · peel · void · twirl · scratch · knock · pop · squish · crunch · yoink · silk · purr · smash
+  ['kick', 'door', 'knock', 2, 'tag', '#FFF8EA', '#3A2A1C', 'left'],
+  ['kick', 'roof', 'void', 2, 'tag', '#F1EEE4', '#2E2E2C', 'down'],
+  ['sneak', 'cat', 'purr', 2, 'say', '#FFF9F0', '#4A3A2C', 'up'],
+  ['sneak', 'phone', 'peel', 1, 'tag', '#FFF8EA', '#3A2A1C', 'up'],
+  ['pack', 'orange', 'stack', 2, 'tag', '#FBF6EA', '#2B1C10', 'up'],
+  ['pack', 'eggs', 'crunch', 2, 'tag', '#FFF8EA', '#3A2A1C', 'up'],
 ]
 const find = (from: string, obj: string) => LINKS.find((l) => l[0] === from && l[1] === obj)
 

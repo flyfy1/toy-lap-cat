@@ -13,8 +13,8 @@ export type LiveId = 'charge' | 'void' | 'smash' | 'pop' | 'knock' | 'purr' | 's
 /** Every toy id. Each toy keeps its own name (name_<id>, five languages) in its strings.ts; at launch it joins
  *  LiveId and names.ts, the More menu, and Icons TOY_ICONS. Batch 5 (2026-12): clack and snip live. Batch 6 (2026-12):
  *  stack, blow (cart.integ.life) and sweep live. Batch 7 (2026-12): hop, fog and fan live.
- *  Batch 8 (2026-12): thread, split and knot live. */
-export type ToyId = LiveId
+ *  Batch 8 (2026-12): thread, split and knot live. Batch 9 (2026-12): kick, sneak, pack (being built, not live). */
+export type ToyId = LiveId | 'kick' | 'sneak' | 'pack'
 /** A toy's host: the subdomain is the id, except blow, which lives at cart.integ.life (lead, 2026-12-02). */
 export const toyHost = (toy: ToyId) => `${toy === 'blow' ? 'cart' : toy}.integ.life`
 

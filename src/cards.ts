@@ -4,7 +4,8 @@
 // void 失物招领, peel 撕膜证明, purr (its own receipt), stamp 批阅日报, zip 保暖验收单, pour 倒酒技术鉴定书, boom 违规燃放告知单,
 // chop 刀工鉴定书, scoop 吃瓜记录, skip 水漂记录, roll 饺子皮鉴定, pan 包浆鉴定书, snip 窗花一张, clack 压力传导报告,
 // stack 情绪稳定证明, sweep 值日表, blow 维修记录, fan 降火记录, hop 检讨书, fog 车窗留言, thread 针线活记录,
-// split 掰筷子质检报告, knot 解线记录, and the default document a toy falls back to before it has data.
+// split 掰筷子质检报告, knot 解线记录, kick 课间活动记录, sneak 熬夜记录, pack 后备箱装箱单, and the default document a
+// toy falls back to before it has data.
 import { locale, toyHost, tx, type Locale, type ToyId } from './i18n'
 import { MINE, bunQuery, canon, catQuery, encodeWords, hopOut, landing, live, stats, store, type Method, type Peak } from './share'
 
@@ -2356,6 +2357,204 @@ export function knotRival(): { lv: number; seed: number; m: number } | null {
   return m ? { lv: Number(m[1]), seed: Number(m[2]), m: Number(m[3]) } : null
 }
 
+// batch 9 (2026-12, specs /tmp/agent-tasks/toys-batch9/new-1.md, new-2.md, new-3.md section 9): kick, sneak, pack
+
+/** kick: 课间活动记录 / Break-time Record. data {n best count in a row, f shuttlecocks on the door frame, d drops}. */
+const KICK = {
+  en: {
+    title: 'Break-time Record',
+    best: ['Most in a row', '{n}'], frame: ['On the door frame', '{f}'], drops: ['Drops', '{d}'],
+    v: 'The shuttlecock is fine.',
+    small: 'The break is ten minutes.',
+    done: 'I kept it up for {n} kicks. Your turn:',
+    invite: 'Ten minutes between classes. Keep it up:',
+    back: 'Let me try',
+  },
+  'zh-CN': {
+    title: '课间活动记录',
+    best: ['最多连踢', '{n} 个'], frame: ['踢上门框', '{f} 个'], drops: ['掉地上', '{d} 次'],
+    v: '毽子没问题。',
+    small: '课间只有十分钟。',
+    done: '我一口气踢了 {n} 个毽子。你试试：',
+    invite: '课间十分钟，踢个毽子：',
+    back: '我也踢',
+  },
+  es: {
+    title: 'Registro del recreo',
+    best: ['Seguidos, como máximo', '{n}'], frame: ['En el marco de la puerta', '{f}'], drops: ['Al suelo', '{d}'],
+    v: 'El volante está bien.',
+    small: 'El recreo dura diez minutos.',
+    done: 'He dado {n} toques seguidos sin que caiga. Te toca:',
+    invite: 'Diez minutos de recreo. Que no caiga:',
+    back: 'Déjame probar',
+  },
+  fr: {
+    title: 'Relevé de récré',
+    best: ['Record d’affilée', '{n}'], frame: ['Sur le cadre de la porte', '{f}'], drops: ['Tombés', '{d}'],
+    v: 'Le volant n’a rien.',
+    small: 'La récré dure dix minutes.',
+    done: 'J’ai tenu {n} coups sans le laisser tomber. À vous :',
+    invite: 'Dix minutes de récré. Sans le laisser tomber :',
+    back: 'À moi d’essayer',
+  },
+  ja: {
+    title: '休み時間の記録',
+    best: ['最高連続', '{n} 回'], frame: ['ドア枠の上', '{f} 個'], drops: ['落とした', '{d} 回'],
+    v: '羽根は悪くない。',
+    small: '休み時間は十分だけ。',
+    done: '羽根を {n} 回続けてけった。やってみて：',
+    invite: '十分間の休み時間。羽根を落とさないで：',
+    back: '私もける',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** kick's link: ?i=<best count in a row, 0–999> */
+export const kickQuery = (n: number) => `?i=${Math.max(0, Math.min(999, Math.floor(n)))}`
+/** kick: the sender's best count (?i=), when this visit is a recipient's; anything not ^\d{1,3}$ is ignored. */
+export function kickRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,3}$/.exec(new URLSearchParams(location.search).get('i') || '')
+  return m ? Number(m[0]) : null
+}
+
+/** sneak: 熬夜记录 / Late-night Record. data {t minutes after 23:00 reached (0–420), n chapters, c catches, e 1 on New
+ *  Year's Eve}. `{time}` is HH:MM (sneakTime). Verdicts: v at dawn (t = 420), v0 before it (caught out), v_eve on New
+ *  Year's Eve. Lines: done at dawn, done0 before it; New Year's Eve has no door, so it takes the invite line and the
+ *  plain link (no ?zz=). */
+const SNEAK = {
+  en: {
+    title: 'Late-night Record',
+    until: ['Read until', '{time}'], chapters: ['Chapters', '{n}'], caught: ['Caught', '{c}'],
+    v: 'You have not slept.', v0: 'The door stays open.', v_eve: 'Nobody checked. Fell asleep anyway.',
+    small: 'Just one chapter.',
+    done: 'I read under the quilt until 6 a.m. Mum never knew:',
+    done0: 'I read under the quilt until {time}. Then the door opened:',
+    invite: 'It is eleven. Just one chapter:',
+    back: 'One chapter for me',
+  },
+  'zh-CN': {
+    title: '熬夜记录',
+    until: ['看到', '{time}'], chapters: ['看了', '{n} 章'], caught: ['被抓', '{c} 次'],
+    v: '你一夜没睡。', v0: '门开着睡。', v_eve: '没人管，自己睡着了。',
+    small: '就看一章。',
+    done: '我在被窝里看到了早上六点，妈没发现：',
+    done0: '我在被窝里看到了 {time}，然后门开了：',
+    invite: '十一点了。就看一章：',
+    back: '我也看一章',
+  },
+  es: {
+    title: 'Registro de trasnoche',
+    until: ['Leído hasta', '{time}'], chapters: ['Capítulos', '{n}'], caught: ['Pillado', '{c} veces'],
+    v: 'No has dormido.', v0: 'La puerta se queda abierta.', v_eve: 'Nadie vigilaba. Te dormiste igual.',
+    small: 'Solo un capítulo.',
+    done: 'Leí bajo el edredón hasta las seis de la mañana. Mamá ni se enteró:',
+    done0: 'Leí bajo el edredón hasta las {time}. Luego se abrió la puerta:',
+    invite: 'Son las once. Solo un capítulo:',
+    back: 'Un capítulo para mí',
+  },
+  fr: {
+    title: 'Relevé de nuit blanche',
+    until: ['Lu jusqu’à', '{time}'], chapters: ['Chapitres', '{n}'], caught: ['Pris', '{c} fois'],
+    v: 'Pas dormi de la nuit.', v0: 'La porte reste ouverte.', v_eve: 'Personne n’a vérifié. Endormi quand même.',
+    small: 'Juste un chapitre.',
+    done: 'J’ai lu sous la couette jusqu’à 6 h. Maman n’a rien vu :',
+    done0: 'J’ai lu sous la couette jusqu’à {time}. Puis la porte s’est ouverte :',
+    invite: 'Il est 23 h. Juste un chapitre :',
+    back: 'Un chapitre pour moi',
+  },
+  ja: {
+    title: '夜ふかしの記録',
+    until: ['読んだ時刻', '{time}'], chapters: ['読んだ章', '{n} 章'], caught: ['見つかった', '{c} 回'],
+    v: '一睡もしていない。', v0: 'ドアは開けたまま寝なさい。', v_eve: '誰も見に来ない。なのに自分で寝てしまった。',
+    small: 'あと一章だけ。',
+    done: '布団の中で朝六時まで読んだ。母は気づかなかった：',
+    done0: '布団の中で {time} まで読んだ。そこでドアが開いた：',
+    invite: '十一時。あと一章だけ：',
+    back: '私も一章だけ',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** sneak: 23:00 + t minutes as HH:MM, in every language (t clamped to 0–420, so 23:00 to 06:00). */
+export const sneakTime = (t: number) => {
+  const m = (23 * 60 + Math.max(0, Math.min(420, Math.floor(t)))) % (24 * 60)
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+}
+/** sneak's link: ?zz=<minutes after 23:00 reached, 0–420> */
+export const sneakQuery = (t: number) => `?zz=${Math.max(0, Math.min(420, Math.floor(t)))}`
+/** sneak: the sender's time reached (?zz=, minutes after 23:00), when this visit is a recipient's; anything not
+ *  ^\d{1,3}$ or over 420 is ignored. */
+export function sneakRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,3}$/.exec(new URLSearchParams(location.search).get('zz') || '')
+  return m && Number(m[0]) <= 420 ? Number(m[0]) : null
+}
+/** sneak: a night with something to tell (a chapter or a catch; t may be 0 after three early catches), not New Year's Eve */
+const sneakTold = (p: Record<string, number> | undefined) => !!p && !p.e && (!!p.n || !!p.c) && p.t !== undefined
+
+/** pack: 后备箱装箱单 / Boot Packing List. data {n things in the boot (2–8), m moves, h hints}. The chicken row, v, done
+ *  and the ?bx= link only when n = 8 (v0 and done0 before). */
+const PACK = {
+  en: {
+    title: 'Boot Packing List',
+    packed: ['Packed', '{n} things'], moves: ['Moves', '{m}'], chicken: ['Chicken', 'alive'],
+    v: 'The back seat is still empty.', v0: 'Wait. There is more.',
+    small: 'Our own. You cannot buy this.',
+    done: 'I got eight things into the boot in {m} moves. Mum says the back seat is empty:',
+    done0: '{n} things in the boot. Mum has brought one more:',
+    invite: 'Mum says it will fit. You try:',
+    back: 'Let me pack',
+  },
+  'zh-CN': {
+    title: '后备箱装箱单',
+    packed: ['装下', '{n} 样'], moves: ['挪了', '{m} 步'], chicken: ['鸡', '活的'],
+    v: '后座还能放。', v0: '等等，还有。',
+    small: '自家的，外面买不到。',
+    done: '我用 {m} 步把八样东西塞进了后备箱。妈说后座还能放：',
+    done0: '后备箱装了 {n} 样。妈又拿来一样：',
+    invite: '妈说塞得下。你来：',
+    back: '我也装一次',
+  },
+  es: {
+    title: 'Lista de carga del maletero',
+    packed: ['Cargado', '{n} cosas'], moves: ['Movimientos', '{m}'], chicken: ['Gallina', 'viva'],
+    v: 'El asiento de atrás sigue vacío.', v0: 'Espera. Hay más.',
+    small: 'De casa. Esto no se compra.',
+    done: 'Metí ocho cosas en el maletero en {m} movimientos. Mamá dice que el asiento de atrás está vacío:',
+    done0: '{n} cosas en el maletero. Mamá trae una más:',
+    invite: 'Mamá dice que cabe. Prueba tú:',
+    back: 'Déjame cargar',
+  },
+  fr: {
+    title: 'Liste de chargement du coffre',
+    packed: ['Chargé', '{n} choses'], moves: ['Coups', '{m}'], chicken: ['Poule', 'vivante'],
+    v: 'La banquette arrière est encore vide.', v0: 'Attends. Il y en a encore.',
+    small: 'Fait maison. Ça ne s’achète pas.',
+    done: 'J’ai casé huit choses dans le coffre en {m} coups. Maman dit que la banquette est vide :',
+    done0: '{n} choses dans le coffre. Maman en apporte une de plus :',
+    invite: 'Maman dit que ça rentre. À vous :',
+    back: 'À moi de charger',
+  },
+  ja: {
+    title: 'トランク積み込み表',
+    packed: ['積んだ', '{n} 品'], moves: ['動かした', '{m} 手'], chicken: ['ニワトリ', '生きてる'],
+    v: '後ろの席もまだ空いてる。', v0: '待って、まだある。',
+    small: '自家製。お店では買えない。',
+    done: '{m} 手で八つの荷物をトランクに詰めた。母は後ろの席もまだ空いてるって：',
+    done0: 'トランクに {n} 品。母がまた一つ持ってきた：',
+    invite: '母は入るって。やってみて：',
+    back: '私も積む',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** pack's link: ?bx=<moves for all eight, 0–999>; the link builder sends it only when n = 8 */
+export const packQuery = (m: number) => `?bx=${Math.max(0, Math.min(999, Math.floor(m)))}`
+/** pack: the sender's moves for all eight (?bx=), when this visit is a recipient's; anything not ^\d{1,3}$ is ignored. */
+export function packRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,3}$/.exec(new URLSearchParams(location.search).get('bx') || '')
+  return m ? Number(m[0]) : null
+}
+
 // ---------- looks (the toy's own surface and paper) ----------
 
 const DARK: Look = { surface: ['#1b1b22', '#0c0c12'], grain: 'rgba(255,255,255,0.025)', paper: '#F7F4EC', ink: '#22201C', faint: 'rgba(34,32,28,0.5)', accent: '#22201C', accent2: 'rgba(34,32,28,0.35)' }
@@ -2392,6 +2591,9 @@ const LOOKS: Partial<Record<ToyId, Look>> = {
   thread: { surface: ['#4A3526', '#2E2018'], grain: 'rgba(255,255,255,0.03)', paper: '#FFF8EA', ink: '#3A2A1C', faint: 'rgba(58,42,28,0.5)', accent: '#A3221B', accent2: 'rgba(58,42,28,0.3)' },
   split: { surface: ['#D8D9D6', '#C2C4C0'], grain: 'rgba(0,0,0,0.03)', paper: '#FFFFFF', ink: '#22262B', faint: 'rgba(34,38,43,0.5)', accent: '#B5281C', accent2: 'rgba(34,38,43,0.3)' },
   knot: { surface: ['#8C939A', '#6E757C'], grain: 'rgba(255,255,255,0.04)', paper: '#F7F7F4', ink: '#22262B', faint: 'rgba(34,38,43,0.5)', accent: '#F08A24', accent2: 'rgba(34,38,43,0.3)' },
+  kick: { surface: ['#E9E3D2', '#5F8E6A'], grain: 'rgba(0,0,0,0.03)', paper: '#FBF8EE', ink: '#2B2A28', faint: 'rgba(43,42,40,0.5)', accent: '#D2307A', accent2: 'rgba(43,42,40,0.3)' },
+  sneak: { surface: ['#141A28', '#0D111B'], grain: 'rgba(255,255,255,0.02)', paper: '#FFF8EA', ink: '#3A2A1C', faint: 'rgba(58,42,28,0.5)', accent: '#A3221B', accent2: 'rgba(58,42,28,0.3)' },
+  pack: { surface: ['#DAD7CE', '#A39C8E'], grain: 'rgba(0,0,0,0.03)', paper: '#FFF8EA', ink: '#3A2A1C', faint: 'rgba(58,42,28,0.5)', accent: '#A3221B', accent2: 'rgba(58,42,28,0.3)' },
 }
 const look = (toy: ToyId) => LOOKS[toy] ?? LOOKS.purr!
 
@@ -2448,6 +2650,11 @@ export function shareUrl(toy: ToyId, method?: Method): string {
   else if (toy === 'thread' && store.done && store.peak?.data.n) q = threadQuery(store.peak.data.n)
   else if (toy === 'split' && store.done && (store.peak?.data.s ?? 0) >= 1) q = splitQuery(store.peak!.data.s)
   else if (toy === 'knot' && store.done && store.peak?.data.lv && store.peak.data.seed !== undefined && store.peak.data.m) q = knotQuery(store.peak.data.lv, store.peak.data.seed, store.peak.data.m)
+  // kick: the best count in a row; sneak: the time reached (t may be 0; not on New Year's Eve, sneakTold); pack: the
+  // moves, only once all eight are in
+  else if (toy === 'kick' && store.done && store.peak?.data.n) q = kickQuery(store.peak.data.n)
+  else if (toy === 'sneak' && store.done && sneakTold(store.peak?.data)) q = sneakQuery(store.peak!.data.t)
+  else if (toy === 'pack' && store.done && store.peak?.data.n === 8 && store.peak.data.m !== undefined) q = packQuery(store.peak.data.m)
   if (toy === 'clack' && store.done && store.peak?.data.h) q += `${q ? '&' : '?'}${clackQuery(store.peak.data.h)}`
   // stack: its labels ride the shared ?w= branch above; the sender's best height follows as &e= (or ?e= alone)
   if (toy === 'stack' && store.done && store.peak?.data.n) q += `${q ? '&' : '?'}${stackQuery(store.peak.data.n)}`
@@ -2637,6 +2844,23 @@ export function shareText(toy: ToyId): string {
       // the same test as the ?z= link, so the line never promises a tangle the link does not carry
       return store.done && p?.lv && p.seed !== undefined && p.m ? fill(T.done, { m: p.m }) : T.invite
     }
+    case 'kick': {
+      const T = KICK[locale]
+      const p = store.peak?.data
+      return store.done && p?.n ? fill(T.done, { n: p.n }) : T.invite
+    }
+    case 'sneak': {
+      const T = SNEAK[locale]
+      const p = store.peak?.data
+      // the same test as the ?zz= link: dawn, or the time the door opened; New Year's Eve keeps the invite
+      return store.done && sneakTold(p) ? fill(p!.t >= 420 ? T.done : T.done0, { time: sneakTime(p!.t) }) : T.invite
+    }
+    case 'pack': {
+      const T = PACK[locale]
+      const p = store.peak?.data
+      // all eight: the moves (the same test as the ?bx= link); fewer: how many, and Mum brings one more
+      return store.done && p?.n ? (p.n === 8 && p.m !== undefined ? fill(T.done, { m: p.m }) : fill(T.done0, { n: p.n })) : T.invite
+    }
     default:
       return (n && tx(`share_${toy}_stat`, { n })) || tx(`share_${toy}`)
   }
@@ -2665,6 +2889,9 @@ export function primaryLabel(toy: ToyId) {
   if (toy === 'thread' && store.done && threadRival() !== null) return THREAD[locale].back
   if (toy === 'split' && store.done && splitRival() !== null) return SPLIT[locale].back
   if (toy === 'knot' && store.done && knotRival()) return KNOT[locale].back
+  if (toy === 'kick' && store.done && kickRival() !== null) return KICK[locale].back
+  if (toy === 'sneak' && store.done && sneakRival() !== null) return SNEAK[locale].back
+  if (toy === 'pack' && store.done && packRival() !== null) return PACK[locale].back
   return toy === 'purr' ? PURR[locale].reply : S.reply
 }
 
@@ -3128,6 +3355,41 @@ function knotDoc(p: Record<string, number>): Doc {
   return { look: look('knot'), title: T.title, rows, focus: 0.5, verdict: inQuotes(T.v), small: T.small, call: S.call, host: 'knot.integ.life' }
 }
 
+// batch 9: as batch 8, each falls back to defaultDoc while the toy has no data yet
+
+function kickDoc(p: Record<string, number>): Doc {
+  const T = KICK[locale]
+  const rows: [string, string][] = [
+    [T.best[0], fill(T.best[1], { n: p.n ?? 0 })],
+    [T.frame[0], fill(T.frame[1], { f: p.f ?? 0 })],
+    [T.drops[0], fill(T.drops[1], { d: p.d ?? 0 })],
+  ]
+  return { look: look('kick'), title: T.title, rows, focus: 0.35, verdict: inQuotes(T.v), small: T.small, call: S.call, host: 'kick.integ.life' }
+}
+
+function sneakDoc(p: Record<string, number>): Doc {
+  const T = SNEAK[locale]
+  const t = p.t ?? 0
+  const rows: [string, string][] = [
+    [T.until[0], fill(T.until[1], { time: sneakTime(t) })],
+    [T.chapters[0], fill(T.chapters[1], { n: p.n ?? 0 })],
+    [T.caught[0], fill(T.caught[1], { c: p.c ?? 0 })],
+  ]
+  const v = p.e ? T.v_eve : t >= 420 ? T.v : T.v0
+  return { look: look('sneak'), title: T.title, rows, focus: 0.6, verdict: inQuotes(v), small: T.small, call: S.call, host: 'sneak.integ.life' }
+}
+
+function packDoc(p: Record<string, number>): Doc {
+  const T = PACK[locale]
+  const all = p.n === 8
+  const rows: [string, string][] = [
+    [T.packed[0], fill(T.packed[1], { n: p.n ?? 0 })],
+    [T.moves[0], fill(T.moves[1], { m: p.m ?? 0 })],
+  ]
+  if (all) rows.push([T.chicken[0], T.chicken[1]])
+  return { look: look('pack'), title: T.title, rows, focus: 0.36, verdict: inQuotes(all ? T.v : T.v0), small: T.small, call: S.call, host: 'pack.integ.life' }
+}
+
 /** Every toy without its own document yet: its name and its current share line. */
 function defaultDoc(toy: ToyId): Doc {
   const line = strip(shareText(toy)).replace(/\s*[:：]\s*$/, '')
@@ -3174,6 +3436,10 @@ export function buildDoc(toy: ToyId, peak: Peak | null): Doc {
     if (toy === 'thread' && p.n) return threadDoc(p)
     if (toy === 'split' && p.n) return splitDoc(p)
     if (toy === 'knot' && p.n) return knotDoc(p)
+    // kick: a best count; sneak: a chapter or a catch (three early catches leave n 0); pack: something in the boot
+    if (toy === 'kick' && p.n) return kickDoc(p)
+    if (toy === 'sneak' && (p.n || p.c)) return sneakDoc(p)
+    if (toy === 'pack' && p.n) return packDoc(p)
   }
   return (toy === 'scratch' && scratchDoc(p)) || defaultDoc(toy)
 }

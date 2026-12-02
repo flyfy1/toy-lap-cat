@@ -56,4 +56,10 @@ export default {
   'split-sleeve': ['An empty paper sleeve. Next door: fresh film.', 'Peel', 'No more sleeves. This film should keep you busy.'],
   'knot-lint': ['Pocket lint. It saw how the cable got tangled.', 'Go look', 'Everything in a pocket ends up here in the end.'],
   'knot-bud': ['Untangled. Something purrs in the earbuds.', 'Listen', 'The purring in your earbuds came from here.'],
+  'kick-door': ['Nobody answers this door. Next door answers.', 'Knock', 'This one answers every knock. With merit.'],
+  'kick-roof': ['Stuck up there for good. They go somewhere.', 'Go look', 'Everything kicked onto a door frame ends up here.'],
+  'sneak-cat': ['The cat is awake too. It slept all day.', 'Pet it', 'You are both up anyway. It will not tell Mum.'],
+  'sneak-phone': ['Phone confiscated. Next door has a new one.', 'Peel', 'Nobody takes this one away. The film is still on.'],
+  'pack-orange': ['Too many mandarins. A capybara has room.', 'Stack', 'The mandarins that did not fit. Its head is free.'],
+  'pack-eggs': ['Do not squash the eggs. Squash this instead.', 'Crunch', 'Squash away. Mum is not here.'],
 } satisfies Copy

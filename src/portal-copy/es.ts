@@ -56,4 +56,10 @@ export default {
   'split-sleeve': ['Una funda vacía. Al lado queda un plástico por quitar.', 'Despegar', 'Ya no hay fundas. Este plástico te entretendrá.'],
   'knot-lint': ['Pelusa del bolsillo. Vio cómo se enredó el cable.', 'Ir a ver', 'Todo lo que hay en un bolsillo acaba aquí.'],
   'knot-bud': ['Desenredado. En los auriculares suena un ronroneo.', 'Escuchar', 'El ronroneo de tus auriculares venía de aquí.'],
+  'kick-door': ['Aquí nadie abre. Al lado, cada golpe tiene respuesta.', 'Tocar', 'Este responde a cada golpe. Y da mérito.'],
+  'kick-roof': ['De ahí arriba no bajan. Acaban todos en otro sitio.', 'Ir a ver', 'Todo lo que acaba encima de una puerta termina aquí.'],
+  'sneak-cat': ['El gato tampoco duerme. Ya durmió todo el día.', 'Acariciar', 'Los dos estáis despiertos. Él no se chiva.'],
+  'sneak-phone': ['Móvil confiscado. Al lado hay uno nuevo, con plástico.', 'Despegar', 'Este no te lo quita nadie. Aún tiene el plástico.'],
+  'pack-orange': ['Sobran mandarinas. Un carpincho tiene sitio.', 'Apilar', 'Las mandarinas que no cabían. Su cabeza está libre.'],
+  'pack-eggs': ['Los huevos no se aplastan. Lo de al lado, sí.', 'Crujir', 'Aplasta sin miedo. Mamá no está.'],
 } satisfies Copy
