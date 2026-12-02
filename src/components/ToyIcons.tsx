@@ -308,6 +308,14 @@ export const IconKnot = () => (
   </svg>
 )
 
+/** kick: a shuttlecock, three curved feathers fanning up out of a round, flat-bottomed base */
+export const IconKick = () => (
+  <svg {...S}>
+    <path d="M11 15.5C9.6 11.6 7.6 7.8 4.8 4.6M12 15.5c-.2-4.2.1-8.4 1-12.3M13 15.5c1.5-3.8 3.8-7.2 6.6-9.9" />
+    <path d="M7.2 20.6v-1.2c0-2.1 2.2-3.6 4.8-3.6s4.8 1.5 4.8 3.6v1.2Z" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -343,4 +351,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   split: IconSplit,
   thread: IconThread,
   knot: IconKnot,
+  kick: IconKick,
 }
