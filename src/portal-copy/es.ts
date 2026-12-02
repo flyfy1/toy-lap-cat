@@ -38,4 +38,10 @@ export default {
   'scratch-prize_glass':['', 'Romper', 'El cristal que te tocó. No se devuelve.'],
   'snip-scraps': ['Recortes rojos por el suelo. Al lado hay más.', 'Encender', 'Aquí también hay papel rojo en el suelo. Nadie lo cortó.'],
   'clack-quit': ['La renuncia está escrita. Falta el sello del jefe.', 'Sellar', 'Esta vez el sello es tuyo. Empieza por el montón.'],
+  'stack-peel': ['Alguien peló una en el baño. Pelar, al lado.', 'Pelar', 'Aquí solo se pelan plásticos. La fruta se queda en el baño.'],
+  'stack-calm': ['Él nació tranquilo. A ti te toca dar golpecitos.', 'Golpear', 'Golpea hasta estar tan tranquilo como él.'],
+  'sweep-sock': ['Un calcetín bajo el sofá. El otro no está aquí.', 'Buscarlo', 'El otro está aquí. Las cáscaras también caben.'],
+  'sweep-coin': ['Una ficha bajo el sofá. Al lado hace falta una.', 'Rascar', 'Es esta ficha. Rasca con ella.'],
+  'blow-tv': ['Darle golpes no sirve. Al lado se puede romper.', 'Romper', 'Una pantalla también es vidrio. Esta sí se rompe.', 'SIN SEÑAL'],
+  'blow-dust': ['El polvo tiene que ir a algún sitio. Hay un agujero.', 'Ir a ver', 'El polvo acaba aquí. Tu calcetín también.'],
 } satisfies Copy

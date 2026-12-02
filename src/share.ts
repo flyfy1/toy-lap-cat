@@ -151,7 +151,7 @@ export const landing: Landing = (() => {
       url.search = q.toString() ? `?${q.toString()}` : ''
       history.replaceState(null, '', url.toString())
     }
-    out.kind = q.has('w') || q.has('g') ? 'words' : q.has('n') || q.has('c') || q.has('s') ? 'name' : q.has('t') ? 'time' : q.has('k') || q.has('b') || q.has('d') || q.has('j') || q.has('o') || q.has('y') || q.has('h') ? 'score' : q.has('v') || q.has('m') || q.has('x') ? 'view' : 'plain'
+    out.kind = q.has('w') || q.has('g') ? 'words' : q.has('n') || q.has('c') || q.has('s') ? 'name' : q.has('t') ? 'time' : q.has('k') || q.has('b') || q.has('d') || q.has('j') || q.has('o') || q.has('y') || q.has('h') || q.has('e') || q.has('u') ? 'score' : q.has('v') || q.has('m') || q.has('x') ? 'view' : 'plain'
     const sent = !!m || location.pathname.startsWith('/g/') || out.kind === 'words' || out.kind === 'name'
     let mine = ''
     try {

@@ -3,8 +3,8 @@
 // knock 功德结算单, smash 事故认定书, squish 谅解书, scratch 兑奖凭证 / 中奖凭证, charge 血压测量单, pop 快递签收单,
 // void 失物招领, peel 撕膜证明, purr (its own receipt), stamp 批阅日报, zip 保暖验收单, pour 倒酒技术鉴定书, boom 违规燃放告知单,
 // chop 刀工鉴定书, scoop 吃瓜记录, skip 水漂记录, roll 饺子皮鉴定, pan 包浆鉴定书, snip 窗花一张, clack 压力传导报告,
-// and the default document a toy falls back to before it has data.
-import { locale, tx, type Locale, type ToyId } from './i18n'
+// stack 情绪稳定证明, sweep 值日表, blow 维修记录, and the default document a toy falls back to before it has data.
+import { locale, toyHost, tx, type Locale, type ToyId } from './i18n'
 import { MINE, bunQuery, canon, catQuery, encodeWords, hopOut, landing, live, stats, store, type Method, type Peak } from './share'
 
 export interface Look {
@@ -1802,6 +1802,202 @@ export function clackRival(): number | null {
   return m ? Number(m[0]) : null
 }
 
+// batch 6 (2026-12, specs /tmp/agent-tasks/toys-batch6/new-1.md, new-2.md, new-3.md section 9): stack, sweep, blow
+
+/** stack: 情绪稳定证明 / Certificate of Calm. data {n best height, f fallen, y yawns}; the player's own labels are in
+ *  stats.words (they ride the shared ?w= branch of the link). Rows are [label, value]; `v_yawn` once it has yawned. */
+const STACK = {
+  en: {
+    title: 'Certificate of Calm',
+    carried: ['Carried on head', '{n}'], dropped: ['Dropped', '{f}'], reaction: ['Reaction', 'none'],
+    v: 'It has no objection.', v_yawn: 'It yawned.',
+    small: 'This certificate does not apply to humans.',
+    done: 'I put {n} things on a capybara’s head. It did not mind. Add yours:',
+    invite: 'A capybara with a flat head, and a bucket of mandarins:',
+    back: 'Put mine on too',
+  },
+  'zh-CN': {
+    title: '情绪稳定证明',
+    carried: ['头顶承重', '{n} 个'], dropped: ['掉落', '{f} 个'], reaction: ['反应', '无'],
+    v: '它没有意见。', v_yawn: '它打了个哈欠。',
+    small: '本证明不适用于人类。',
+    done: '我往卡皮巴拉头上放了 {n} 件事，它没意见。你的也放上来：',
+    invite: '一只卡皮巴拉，头是平的，旁边一桶橘子：',
+    back: '把我的事也放上去',
+  },
+  es: {
+    title: 'Certificado de calma',
+    carried: ['Carga en la cabeza', '{n}'], dropped: ['Caídas', '{f}'], reaction: ['Reacción', 'ninguna'],
+    v: 'No tiene ninguna objeción.', v_yawn: 'Bostezó.',
+    small: 'Este certificado no se aplica a humanos.',
+    done: 'Le he puesto {n} cosas en la cabeza a un capibara. No le importó. Pon las tuyas:',
+    invite: 'Un capibara de cabeza plana y un cubo de mandarinas:',
+    back: 'Pon también las mías',
+  },
+  fr: {
+    title: 'Certificat de calme',
+    carried: ['Porté sur la tête', '{n}'], dropped: ['Tombés', '{f}'], reaction: ['Réaction', 'aucune'],
+    v: 'Il n’a aucune objection.', v_yawn: 'Il a bâillé.',
+    small: 'Ce certificat ne s’applique pas aux humains.',
+    done: 'J’ai posé {n} choses sur la tête d’un capybara. Ça ne l’a pas dérangé. Posez les vôtres :',
+    invite: 'Un capybara à la tête plate, et un seau de mandarines :',
+    back: 'Poser les miennes aussi',
+  },
+  ja: {
+    title: '情緒安定証明書',
+    carried: ['頭上の積載', '{n} 個'], dropped: ['落下', '{f} 個'], reaction: ['反応', 'なし'],
+    v: '異議なし。', v_yawn: 'あくびをした。',
+    small: '本証明書は人間には適用されません。',
+    done: 'カピバラの頭に {n} 件のせた。気にしていない。あなたのもどうぞ：',
+    invite: '頭の平らなカピバラと、みかんがひと桶：',
+    back: '私の分ものせる',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** stack's score part: e=<best height, 0–99> (no '?': the link builder joins it after ?w= or alone) */
+export const stackQuery = (best: number) => `e=${Math.max(0, Math.min(99, Math.floor(best)))}`
+/** stack: the sender's best height (?e=), when this visit is a recipient's; anything not ^\d{1,2}$ is ignored. Reads ?e=
+ *  itself: with ?w= labels the landing kind is 'words'. */
+export function stackRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,2}$/.exec(new URLSearchParams(location.search).get('e') || '')
+  return m ? Number(m[0]) : null
+}
+
+/** sweep: 值日表 / Chore Chart. data {p pieces in the pan, u under the sofa, r rooms done, l pushes at the line}.
+ *  `v_none` when nothing went under the sofa (u = 0). */
+const SWEEP = {
+  en: {
+    title: 'Chore Chart',
+    pan: ['Into the pan', '{p}'], under: ['Under the sofa', '{u} (not counted)'], line: ['The line at the dustpan', 'still there'],
+    v: 'If you cannot see it, it is clean.', v_none: 'Nothing under the sofa. Suspicious.',
+    small: 'Next on the rota: please check under the sofa.',
+    done: 'I swept up {p} seed shells. Another {u} are under the sofa. They are yours now:',
+    invite: 'A floor of seed shells, a broom, a dustpan:',
+    back: 'Sweep them back',
+  },
+  'zh-CN': {
+    title: '值日表',
+    pan: ['扫进簸箕', '{p} 片'], under: ['沙发底下', '{u} 片（不算）'], line: ['簸箕前那条线', '还在'],
+    v: '看不见就是干净。', v_none: '沙发底下一片没有。不像真的。',
+    small: '下一位值日生请查看沙发底下。',
+    done: '我扫了 {p} 片瓜子壳，另有 {u} 片在沙发底下。现在归你：',
+    invite: '一地瓜子壳，一把笤帚，一个簸箕：',
+    back: '扫回去',
+  },
+  es: {
+    title: 'Turnos de limpieza',
+    pan: ['Al recogedor', '{p}'], under: ['Bajo el sofá', '{u} (no cuentan)'], line: ['La raya ante el recogedor', 'sigue ahí'],
+    v: 'Si no se ve, está limpio.', v_none: 'Nada bajo el sofá. Sospechoso.',
+    small: 'Siguiente turno: mira debajo del sofá.',
+    done: 'He barrido {p} cáscaras de pipa. Hay otras {u} bajo el sofá. Ahora son tuyas:',
+    invite: 'Un suelo de cáscaras de pipa, una escoba y un recogedor:',
+    back: 'Barrérselas de vuelta',
+  },
+  fr: {
+    title: 'Tableau des corvées',
+    pan: ['Dans la pelle', '{p}'], under: ['Sous le canapé', '{u} (hors compte)'], line: ['La ligne devant la pelle', 'toujours là'],
+    v: 'Ce qu’on ne voit pas est propre.', v_none: 'Rien sous le canapé. Suspect.',
+    small: 'Prochain de corvée : regarder sous le canapé.',
+    done: 'J’ai balayé {p} coques de graines. Il en reste {u} sous le canapé. Elles sont à vous :',
+    invite: 'Un sol couvert de coques de graines, un balai, une pelle :',
+    back: 'Les renvoyer d’un coup de balai',
+  },
+  ja: {
+    title: '掃除当番表',
+    pan: ['ちりとりへ', '{p} 個'], under: ['ソファの下', '{u} 個（数えない）'], line: ['ちりとりの前の線', 'まだある'],
+    v: '見えなければきれい。', v_none: 'ソファの下にひとつもない。あやしい。',
+    small: '次の当番はソファの下を確認してください。',
+    done: '種の殻を {p} 個掃いた。あと {u} 個はソファの下。もうあなたのもの：',
+    invite: '床一面の種の殻、ほうき、ちりとり：',
+    back: '掃き返す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** sweep's link: ?u=<pieces under the sofa, 0–999> */
+export const sweepQuery = (under: number) => `?u=${Math.max(0, Math.min(999, Math.floor(under)))}`
+/** sweep: the sender's pieces under the sofa (?u=), when this visit is a recipient's; anything not ^\d{1,3}$ is ignored.
+ *  The cap of 200 pieces in the recipient's room is the toy's (spec section 9). */
+export function sweepRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,3}$/.exec(new URLSearchParams(location.search).get('u') || '')
+  return m ? Number(m[0]) : null
+}
+
+/** blow: 维修记录 / Repair Log. data {b breaths, c cartridges fixed, s slaps}; a typed lender's name is the toy's own state
+ *  (stats.name) and rides as ?n= (blowQuery). The host is cart.integ.life (toyHost). */
+const BLOW = {
+  en: {
+    title: 'Repair Log',
+    fault: ['Fault', 'garbled picture'], treat: ['Treatment', '{b} breaths, {s} slaps'], result: ['Result', '{c} fixed'],
+    v: 'Cause of repair: unknown.',
+    small: 'The manual: do not blow on the contacts.',
+    done: '{b} breaths, {c} cartridges fixed. I am lending you this one. I want it back:',
+    invite: 'A cartridge that will not start, and a console gone yellow:',
+    back: 'Fix it and lend one back',
+  },
+  'zh-CN': {
+    title: '维修记录',
+    fault: ['故障', '花屏'], treat: ['处理', '吹了 {b} 口，拍了 {s} 下'], result: ['结果', '修好 {c} 盘'],
+    v: '原理不明。',
+    small: '说明书：请勿用嘴吹。',
+    done: '我吹了 {b} 口，修好了 {c} 盘卡。这盘借你，记得还：',
+    invite: '一盘花屏的卡带，一台发黄的游戏机：',
+    back: '吹好了还回去',
+  },
+  es: {
+    title: 'Registro de reparación',
+    fault: ['Avería', 'imagen corrupta'], treat: ['Tratamiento', '{b} soplidos, {s} golpes'], result: ['Resultado', '{c} arreglados'],
+    v: 'Causa de la reparación: desconocida.',
+    small: 'El manual: no soplar sobre los contactos.',
+    done: '{b} soplidos, {c} cartuchos arreglados. Te presto este. Lo quiero de vuelta:',
+    invite: 'Un cartucho que no arranca y una consola amarillenta:',
+    back: 'Arréglalo y presta uno',
+  },
+  fr: {
+    title: 'Fiche de réparation',
+    fault: ['Panne', 'image brouillée'], treat: ['Traitement', '{b} souffles, {s} claques'], result: ['Résultat', '{c} réparées'],
+    v: 'Cause de la réparation : inconnue.',
+    small: 'Le manuel : ne pas souffler sur les contacts.',
+    done: '{b} souffles, {c} cartouches réparées. Je vous prête celle-ci. Je veux la récupérer :',
+    invite: 'Une cartouche qui ne démarre pas, et une console jaunie :',
+    back: 'Réparer et en prêter une',
+  },
+  ja: {
+    title: '修理記録',
+    fault: ['故障', '画面化け'], treat: ['処置', '{b} 回吹いて、{s} 回たたいた'], result: ['結果', '{c} 本直った'],
+    v: '原理は不明。',
+    small: '取扱説明書：端子に息を吹きかけないでください。',
+    done: '{b} 回吹いて、{c} 本直した。これ貸すから、ちゃんと返して：',
+    invite: '映らないカセットと、黄ばんだゲーム機：',
+    back: '直して貸し返す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** blow's lender name: control characters and <> removed, trimmed, then cut to a width of 8, where a CJK / kana / Hangul /
+ *  fullwidth character counts 2 and anything else 1 (so 4 CJK or 8 Latin characters). */
+export function blowName(raw: string | null | undefined): string {
+  const s = (raw || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim()
+  let w = 0
+  let out = ''
+  for (const ch of s) {
+    w += /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦\u{20000}-\u{3FFFD}]/u.test(ch) ? 2 : 1
+    if (w > 8) break
+    out += ch
+  }
+  return out.trim()
+}
+/** blow's link: ?n=<name> when a name was typed (cut by blowName), otherwise '' (the plain link) */
+export const blowQuery = (name: string) => {
+  const n = blowName(name)
+  return n ? `?n=${encodeURIComponent(n)}` : ''
+}
+/** blow: the lender's name (?n=, cut by blowName), when this visit is a recipient's; '' when absent or empty */
+export function blowLender(): string {
+  if (!landing.recipient) return ''
+  return blowName(new URLSearchParams(location.search).get('n'))
+}
+
 // ---------- looks (the toy's own surface and paper) ----------
 
 const DARK: Look = { surface: ['#1b1b22', '#0c0c12'], grain: 'rgba(255,255,255,0.025)', paper: '#F7F4EC', ink: '#22201C', faint: 'rgba(34,32,28,0.5)', accent: '#22201C', accent2: 'rgba(34,32,28,0.35)' }
@@ -1829,6 +2025,9 @@ const LOOKS: Partial<Record<ToyId, Look>> = {
   pan: { surface: ['#8E9092', '#6E7073'], grain: 'rgba(255,255,255,0.05)', paper: '#FBF3E2', ink: '#3A1A0C', faint: 'rgba(58,26,12,0.5)', accent: '#8E3A1E', accent2: '#C9A24A' },
   snip: { surface: ['#C8161D', '#8E0F14'], grain: 'rgba(255,255,255,0.05)', paper: '#FFFDF6', ink: '#3A1410', faint: 'rgba(58,20,16,0.5)', accent: '#C8161D', accent2: 'rgba(201,162,74,0.5)' },
   clack: { surface: ['#2F3840', '#1B2127'], grain: 'rgba(255,255,255,0.03)', paper: '#FFF9D6', ink: '#22262B', faint: 'rgba(34,38,43,0.5)', accent: '#D9372B', accent2: 'rgba(34,38,43,0.3)' },
+  stack: { surface: ['#3C4A60', '#232C3B'], grain: 'rgba(255,255,255,0.03)', paper: '#FBF6EA', ink: '#2B1C10', faint: 'rgba(43,28,16,0.5)', accent: '#E07A12', accent2: 'rgba(43,28,16,0.3)' },
+  sweep: { surface: ['#8E9A8C', '#6F7A6E'], grain: 'rgba(255,255,255,0.04)', paper: '#FBF6EA', ink: '#2B2A28', faint: 'rgba(43,42,40,0.5)', accent: '#B3261E', accent2: 'rgba(43,42,40,0.3)' },
+  blow: { surface: ['#2A2830', '#131218'], grain: 'rgba(255,255,255,0.03)', paper: '#F1EAD6', ink: '#2B2620', faint: 'rgba(43,38,32,0.5)', accent: '#8E1F24', accent2: '#C9A24A' },
 }
 const look = (toy: ToyId) => LOOKS[toy] ?? LOOKS.purr!
 
@@ -1848,8 +2047,10 @@ const GIFT_PAGE: ToyId[] = ['knock', 'smash', 'scratch', 'squish', 'purr']
 export function shareUrl(toy: ToyId, method?: Method): string {
   let q = ''
   if (toy === 'scratch' && stats.words?.length) q = `?g=${b64u(stats.words.join(','))}`
-  else if ((toy === 'smash' || toy === 'knock' || toy === 'stamp' || toy === 'clack') && stats.words?.length) q = `?w=${encodeWords(stats.words)}`
+  else if ((toy === 'smash' || toy === 'knock' || toy === 'stamp' || toy === 'clack' || toy === 'stack') && stats.words?.length) q = `?w=${encodeWords(stats.words)}`
   else if (toy === 'purr') q = catQuery(stats.name || '', stats.coat || '')
+  // blow: the lender's typed name (stats.name), as purr and squish carry theirs; the plain link without one
+  else if (toy === 'blow') q = blowQuery(stats.name || '')
   else if (toy === 'squish') q = bunQuery(stats.name || '', stats.skin || '')
   // pop and void carry the sender's time as a challenge; a peel link starts on the object left for the recipient
   else if ((toy === 'pop' || toy === 'void') && store.done && store.peak?.data.s) q = `?t=${store.peak.data.s}`
@@ -1873,8 +2074,12 @@ export function shareUrl(toy: ToyId, method?: Method): string {
   // snip: the cut code (stats.last, at most 173 characters)
   else if (toy === 'snip' && store.done && stats.last) q = snipQuery(stats.last)
   // clack: its names ride the shared ?w= branch above; the sender's hits follow as &h= (or ?h= alone)
+  // sweep: the sender's pieces under the sofa
+  else if (toy === 'sweep' && store.done && store.peak?.data.u) q = sweepQuery(store.peak.data.u)
   if (toy === 'clack' && store.done && store.peak?.data.h) q += `${q ? '&' : '?'}${clackQuery(store.peak.data.h)}`
-  const base = `https://${toy}.integ.life/${q && GIFT_PAGE.includes(toy) ? 'g/' : ''}`
+  // stack: its labels ride the shared ?w= branch above; the sender's best height follows as &e= (or ?e= alone)
+  if (toy === 'stack' && store.done && store.peak?.data.n) q += `${q ? '&' : '?'}${stackQuery(store.peak.data.n)}`
+  const base = `https://${toyHost(toy)}/${q && GIFT_PAGE.includes(toy) ? 'g/' : ''}`
   if (method) q += `${q ? '&' : '?'}r=${method}${hopOut()}`
   return base + q
 }
@@ -2010,6 +2215,21 @@ export function shareText(toy: ToyId): string {
       const p = store.peak?.data
       return store.done && p?.h ? fill(T.done, { a: clackEnds(p).a, h: p.h }) : T.invite
     }
+    case 'stack': {
+      const T = STACK[locale]
+      const p = store.peak?.data
+      return store.done && p?.n ? fill(T.done, { n: p.n }) : T.invite
+    }
+    case 'sweep': {
+      const T = SWEEP[locale]
+      const p = store.peak?.data
+      return store.done && (p?.p || p?.u) ? fill(T.done, { p: p.p ?? 0, u: p.u ?? 0 }) : T.invite
+    }
+    case 'blow': {
+      const T = BLOW[locale]
+      const p = store.peak?.data
+      return store.done && p?.c ? fill(T.done, { b: p.b ?? 0, c: p.c }) : T.invite
+    }
     default:
       return (n && tx(`share_${toy}_stat`, { n })) || tx(`share_${toy}`)
   }
@@ -2029,6 +2249,9 @@ export function primaryLabel(toy: ToyId) {
   if (toy === 'pan' && store.done && panRival() !== null) return PAN[locale].back
   if (toy === 'snip' && store.done && snipGift()) return SNIP[locale].back
   if (toy === 'clack' && store.done && (clackRival() !== null || landing.kind === 'words')) return CLACK[locale].back
+  if (toy === 'stack' && store.done && (stackRival() !== null || landing.kind === 'words')) return STACK[locale].back
+  if (toy === 'sweep' && store.done && sweepRival() !== null) return SWEEP[locale].back
+  if (toy === 'blow' && store.done && blowLender()) return BLOW[locale].back
   return toy === 'purr' ? PURR[locale].reply : S.reply
 }
 
@@ -2394,11 +2617,43 @@ function clackDoc(p: Record<string, number>): Doc {
   return { look: look('clack'), title: T.title, rows, focus: 0.6, verdict: inQuotes(s >= 4 ? T.v_ai : T.v), small: T.small, call: S.call, host: 'clack.integ.life' }
 }
 
+// batch 6: as batch 5, each falls back to defaultDoc while the toy has no data yet
+
+function stackDoc(p: Record<string, number>): Doc {
+  const T = STACK[locale]
+  const rows: [string, string][] = [
+    [T.carried[0], fill(T.carried[1], { n: p.n ?? 0 })],
+    [T.dropped[0], fill(T.dropped[1], { f: p.f ?? 0 })],
+    [T.reaction[0], T.reaction[1]],
+  ]
+  return { look: look('stack'), title: T.title, rows, focus: 0.4, verdict: inQuotes(p.y ? T.v_yawn : T.v), small: T.small, call: S.call, host: 'stack.integ.life' }
+}
+
+function sweepDoc(p: Record<string, number>): Doc {
+  const T = SWEEP[locale]
+  const rows: [string, string][] = [
+    [T.pan[0], fill(T.pan[1], { p: p.p ?? 0 })],
+    [T.under[0], fill(T.under[1], { u: p.u ?? 0 })],
+    [T.line[0], T.line[1]],
+  ]
+  return { look: look('sweep'), title: T.title, rows, focus: 0.8, verdict: inQuotes(p.u ? T.v : T.v_none), small: T.small, call: S.call, host: 'sweep.integ.life' }
+}
+
+function blowDoc(p: Record<string, number>): Doc {
+  const T = BLOW[locale]
+  const rows: [string, string][] = [
+    [T.fault[0], T.fault[1]],
+    [T.treat[0], fill(T.treat[1], { b: p.b ?? 0, s: p.s ?? 0 })],
+    [T.result[0], fill(T.result[1], { c: p.c ?? 0 })],
+  ]
+  return { look: look('blow'), title: T.title, rows, focus: 0.3, verdict: inQuotes(T.v), small: T.small, call: S.call, host: 'cart.integ.life' }
+}
+
 /** Every toy without its own document yet: its name and its current share line. */
 function defaultDoc(toy: ToyId): Doc {
   const line = strip(shareText(toy)).replace(/\s*[:：]\s*$/, '')
   const q = quotes()
-  return { look: look(toy), title: tx(`name_${toy}`), rows: [], verdict: q[0] + line + q[1], small: '', call: S.call, host: `${toy}.integ.life` }
+  return { look: look(toy), title: tx(`name_${toy}`), rows: [], verdict: q[0] + line + q[1], small: '', call: S.call, host: toyHost(toy) }
 }
 
 export function buildDoc(toy: ToyId, peak: Peak | null): Doc {
@@ -2426,6 +2681,11 @@ export function buildDoc(toy: ToyId, peak: Peak | null): Doc {
     // snip: a four / eight peak has no pasted flower (n 0) but always cuts; clack: a peak always follows a release (k)
     if (toy === 'snip' && p.c) return snipDoc(p)
     if (toy === 'clack' && p.k) return clackDoc(p)
+    // stack: every peak has a best height; sweep: a line, room or sock peak may have nothing in the pan yet;
+    // blow: its peaks are clean switch-ons (c), a peakEvery peak before any fix falls back
+    if (toy === 'stack' && p.n) return stackDoc(p)
+    if (toy === 'sweep' && (p.p || p.u || p.r || p.l)) return sweepDoc(p)
+    if (toy === 'blow' && p.c) return blowDoc(p)
   }
   return (toy === 'scratch' && scratchDoc(p)) || defaultDoc(toy)
 }

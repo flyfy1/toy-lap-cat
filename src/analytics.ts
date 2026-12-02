@@ -35,6 +35,9 @@ const TITLES: Record<ToyId, string> = {
   pan: 'Worry Walnuts',
   snip: 'Snip and Unfold',
   clack: 'Pass It Down',
+  stack: 'Unbothered',
+  sweep: 'Sweep Up',
+  blow: 'Blow on It',
 }
 
 type W = Window & { dataLayer?: unknown[] }
@@ -42,7 +45,9 @@ let gtag: ((...args: unknown[]) => void) | null = null
 
 export function startAnalytics(toy: ToyId) {
   const w = window as W
-  const host = `${toy}.integ.life`
+  // as i18n.ts toyHost (blow lives at cart.integ.life); inline so analytics.ts keeps a type-only import of i18n.ts,
+  // which otherwise splits i18n into its own chunk in some toys
+  const host = `${toy === 'blow' ? 'cart' : toy}.integ.life`
   if (!MEASUREMENT_ID || gtag || w.location.hostname !== host || w.top !== w.self) return
   w.dataLayer = w.dataLayer || []
   gtag = function () {
@@ -99,6 +104,9 @@ export type ActKind =
   | 'lap' | 'bump' | 'crack' // pan
   | 'snip' | 'unfold' | 'paste' // snip
   | 'draw' | 'clack' | 'quit' // clack
+  | 'place' | 'topple' | 'yawn' // stack
+  | 'sweep' | 'dump' | 'under' // sweep
+  | 'breath' | 'boot' | 'slap' // blow
 
 let eng: ((kind: string) => void) | null = null
 const queued: string[] = []

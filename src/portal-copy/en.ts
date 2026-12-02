@@ -38,4 +38,10 @@ export default {
   'pan-crack': ['Not these two. Next door has one to crush.', 'Crush', 'Crush this one freely. Nobody collects it.'],
   'snip-scraps': ['Red scraps on the floor. Next door has more.', 'Light one', 'More red paper on the ground here. Nobody cut it.'],
   'clack-quit': ['The resignation is written. It needs a stamp.', 'Stamp it', 'This time the stamp is yours. Start with the pile.'],
+  'stack-peel': ['Someone peeled one in here. Peel next door.', 'Peel', 'Only films are peeled here. The fruit stays in the bath.'],
+  'stack-calm': ['It was born calm. You will have to knock.', 'Knock', 'Knock until you are as calm as the capybara.'],
+  'sweep-sock': ['A sock from under the sofa. Its pair is gone.', 'Find it', 'The other one is in here. Seed shells are welcome too.'],
+  'sweep-coin': ['A token under the sofa. Next door needs one.', 'Scratch', 'This is the token. Scratch with it.'],
+  'blow-tv': ['Slaps won’t fix it. Next door, you can smash.', 'Go smash', 'A TV screen is glass too. This one you may break.', 'NO SIGNAL'],
+  'blow-dust': ['The dust has to go somewhere. There is a hole.', 'Go look', 'The dust ends up here. So does your sock.'],
 } satisfies Copy

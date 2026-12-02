@@ -1,5 +1,5 @@
 import { track } from '../analytics'
-import { locale, openAbout, type LiveId, type ToyId } from '../i18n'
+import { locale, openAbout, toyHost, type LiveId, type ToyId } from '../i18n'
 import { PANEL } from '../names'
 import { IconInfo } from './Icons'
 import { TOY_ICONS } from './ToyIcons'
@@ -19,7 +19,7 @@ export default function MorePanel({ current, onClose }: { current: ToyId; onClos
         return (
           <a
             key={id}
-            href={id === current ? undefined : `https://${id}.integ.life`}
+            href={id === current ? undefined : `https://${toyHost(id)}`}
             className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-sm ${id === current ? 'bg-white/15 text-white' : 'text-white/80 hover:bg-white/10 active:bg-white/20'}`}
           >
             <Icon />

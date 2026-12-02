@@ -6,7 +6,7 @@
 // Caps hold without GA and on localhost. ?portal=1 (as first loaded) skips the warm-up and the device rests.
 // GA: portal_show / portal_go {from, to, obj}, portal_arrive {from, to, obj, hop}: enums and one digit only.
 import { track } from './analytics'
-import { locale, tx, type Locale, type ToyId } from './i18n'
+import { locale, toyHost, tx, type Locale, type ToyId } from './i18n'
 import { PANEL } from './names'
 import { arrivedFrom, pointer, store, subscribe, type Anchor } from './share'
 import { show, type Bubble, type Skin } from './components/Portal'
@@ -55,10 +55,17 @@ const LINKS: Link[] = [
   ['pan', 'dish', 'knock', 2, 'tag', '#FBF3E2', '#5E1F12', 'down'],
   ['pan', 'crack', 'crunch', 1, 'tag', '#FBF3E2', '#5E1F12', 'up'],
   // batch 5 (2026-12): sources at the left end of the site order, links out only; inert until the toy calls offer().
-  // Site order (every link points right, smash is the end): elements · snip · clack · skip · roll · pan · stamp · zip ·
-  // pour · boom · chop · scoop · charge · peel · void · twirl · scratch · knock · pop · squish · crunch · yoink · silk · purr · smash
   ['snip', 'scraps', 'boom', 2, 'tag', '#FFF6E6', '#7E150F', 'up'],
   ['clack', 'quit', 'stamp', 1, 'tag', '#FFF9D6', '#22262B', 'down'],
+  // batch 6 (2026-12): sources at the left end of the site order, links out only; inert until the toy calls offer().
+  // Site order (every link points right, smash is the end): elements · stack · sweep · blow · snip · clack · skip · roll ·
+  // pan · stamp · zip · pour · boom · chop · scoop · charge · peel · void · twirl · scratch · knock · pop · squish · crunch · yoink · silk · purr · smash
+  ['stack', 'peel', 'peel', 2, 'tag', '#FFF6E6', '#8A4A0C', 'up'],
+  ['stack', 'calm', 'knock', 1, 'tag', '#F4EFE6', '#4A3A2C', 'up'],
+  ['sweep', 'sock', 'void', 1, 'tag', '#F1EEE4', '#2E2E2C', 'right'],
+  ['sweep', 'coin', 'scratch', 2, 'tag', '#FBF4E4', '#4A3426', 'up'],
+  ['blow', 'tv', 'smash', 2, 'tag', '#E6DFCB', '#8E1F24', 'down'],
+  ['blow', 'dust', 'void', 2, 'tag', '#EDE7D6', '#3A3A3A', 'up'],
 ]
 const find = (from: string, obj: string) => LINKS.find((l) => l[0] === from && l[1] === obj)
 
@@ -169,13 +176,13 @@ function after(l: Link, went: boolean) {
   else all[key] = d[0] + 1 >= 2 ? [0, Date.now() + 30 * DAY] : [d[0] + 1, d[1]]
   set('local', 'portal', all)
 }
-const href = (l: Link) => `https://${l[2]}.integ.life/?from=${l[0]}-${l[1]}-${visit().h + 1}`
+const href = (l: Link) => `https://${toyHost(l[2])}/?from=${l[0]}-${l[1]}-${visit().h + 1}`
 const go = (l: Link) => {
   track('portal_go', { from: l[0], to: l[2], obj: l[1] })
   after(l, true)
 }
-const hostLine = (l: Link) => `${C[l[0] + '-' + l[1]][1]} · ${l[2]}.integ.life →`
-const label = (l: Link) => OPEN[locale](PANEL[locale][`name_${l[2] as 'purr'}`] || l[2], `${l[2]}.integ.life`)
+const hostLine = (l: Link) => `${C[l[0] + '-' + l[1]][1]} · ${toyHost(l[2])} →`
+const label = (l: Link) => OPEN[locale](PANEL[locale][`name_${l[2] as 'purr'}`] || l[2], toyHost(l[2]))
 
 // ---------- input the gates read: the last finger up and where, the last mouse move ----------
 

@@ -38,4 +38,10 @@ export default {
   'scratch-prize_glass':['', 'Casser', 'La vitre gagnée. Ni reprise ni échange.'],
   'snip-scraps': ['Des chutes rouges par terre. À côté, il y en a plus.', 'Allumer', 'Ici aussi, du papier rouge par terre. Personne ne l’a coupé.'],
   'clack-quit': ['La démission est écrite. Il manque le tampon du chef.', 'Tamponner', 'Cette fois, le tampon est à toi. Commence par la pile.'],
+  'stack-peel': ['Quelqu’un en a pelé une ici. Peler, c’est à côté.', 'Peler', 'Ici, on ne pèle que des films. Le fruit reste au bain.'],
+  'stack-calm': ['Lui est né calme. Toi, il va falloir frapper.', 'Frapper', 'Frappe jusqu’à être aussi calme que lui.'],
+  'sweep-sock': ['Une chaussette sous le canapé. L’autre n’est pas ici.', 'La chercher', 'L’autre est ici. Les coques sont les bienvenues.'],
+  'sweep-coin': ['Un jeton sous le canapé. À côté, il en faut un.', 'Gratter', 'C’est ce jeton. Gratte avec.'],
+  'blow-tv': ['Taper dessus ne sert à rien. À côté, on casse.', 'Casser', 'Un écran, c’est du verre aussi. Celui-ci se casse.', 'PAS DE SIGNAL'],
+  'blow-dust': ['La poussière va bien quelque part. Il y a un trou.', 'Aller voir', 'La poussière finit ici. Ta chaussette aussi.'],
 } satisfies Copy
