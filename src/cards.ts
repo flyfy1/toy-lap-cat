@@ -1646,13 +1646,15 @@ export function panRival(): number | null {
 
 // batch 5 (2026-12, specs /tmp/agent-tasks/toys-batch5/new-1.md and new-3.md section 9): snip, clack
 
-/** snip: 窗花一张 / One Window Flower. data {n flowers, c cuts, h holes, g percent removed 0–100, st 1 whole | 4 | 8};
- *  the cut code (snipCode) is in stats.last. `left` is the paper left (100 - g); `apart` is the verdict for st 4 or 8. */
+/** snip: 窗花一张 / One Window Flower. data {n flowers, c cuts, h holes, g percent removed 0–100, st 1 whole | 4 | 8,
+ *  fr 1 when the upper pane is a friend's (?x=)}; the cut code (snipCode) is in stats.last. `left` is the paper left
+ *  (100 - g); `apart` is the verdict for st 4 or 8 (it wins over `fr`), `fr` the verdict under a friend's flower. */
 const SNIP = {
   en: {
     title: 'One Window Flower',
     cuts: ['Cuts', '{c}'], holes: ['Holes', '{h}'], left: ['Paper left', '{left}%'],
     v: 'The one above is Grandma’s.', apart: 'It came apart in {st}. Grandma said nothing.',
+    fr: 'The one above is a friend’s. Yours is under it.',
     small: 'Sweep up your own scraps.',
     done: 'I cut a window flower: {c} cuts, {h} holes. I put one on your window too:',
     invite: 'Red paper, already folded, scissors beside it:',
@@ -1662,6 +1664,7 @@ const SNIP = {
     title: '窗花一张',
     cuts: ['剪了', '{c} 刀'], holes: ['洞', '{h} 个'], left: ['纸还剩', '{left}%'],
     v: '上面那张是姥姥剪的。', apart: '散成了 {st} 片。姥姥没说话。',
+    fr: '上面那张是朋友剪的。下面是你回的。',
     small: '纸屑请自己扫。',
     done: '我剪了张窗花，{c} 刀，{h} 个洞。给你窗上也贴了一张：',
     invite: '一张红纸，折好了，剪刀在旁边：',
@@ -1671,6 +1674,7 @@ const SNIP = {
     title: 'Una flor de ventana',
     cuts: ['Cortes', '{c}'], holes: ['Agujeros', '{h}'], left: ['Papel restante', '{left} %'],
     v: 'La de arriba es de la abuela.', apart: 'Se deshizo en {st} trozos. La abuela no dijo nada.',
+    fr: 'La de arriba es de un amigo. La de abajo es la que le devuelves.',
     small: 'Los recortes los barres tú.',
     done: 'He recortado una flor de ventana: {c} cortes, {h} agujeros. También te he pegado una en tu ventana:',
     invite: 'Papel rojo ya doblado, y las tijeras al lado:',
@@ -1680,6 +1684,7 @@ const SNIP = {
     title: 'Une fleur de fenêtre',
     cuts: ['Coups de ciseaux', '{c}'], holes: ['Trous', '{h}'], left: ['Papier restant', '{left} %'],
     v: 'Celle du dessus, c’est celle de Mamie.', apart: 'Elle s’est défaite en {st} morceaux. Mamie n’a rien dit.',
+    fr: 'Celle du dessus, c’est celle d’un ami. Celle du dessous, c’est votre réponse.',
     small: 'Les chutes, vous les balayez vous-même.',
     done: 'J’ai découpé une fleur de fenêtre : {c} coups de ciseaux, {h} trous. J’en ai collé une sur votre fenêtre aussi :',
     invite: 'Du papier rouge déjà plié, les ciseaux à côté :',
@@ -1689,6 +1694,7 @@ const SNIP = {
     title: '切り紙一枚',
     cuts: ['切った', '{c} 回'], holes: ['穴', '{h} 個'], left: ['紙の残り', '{left}%'],
     v: '上のはおばあちゃんが切ったもの。', apart: '{st} 枚にばらけた。おばあちゃんは何も言わなかった。',
+    fr: '上のは友だちが切ったもの。下のはあなたの返事。',
     small: '紙くずは自分で掃いてください。',
     done: '切り紙を作った。{c} 回切って、穴が {h} 個。あなたの窓にも一枚貼っておいた：',
     invite: '折った赤い紙と、横にはさみ：',
@@ -2372,8 +2378,9 @@ function snipDoc(p: Record<string, number>): Doc {
     [T.holes[0], fill(T.holes[1], { h: p.h ?? 0 })],
     [T.left[0], fill(T.left[1], { left: 100 - g })],
   ]
+  // a sheet that came apart says so; otherwise the upper pane's owner: Grandma, or (fr: 1) the friend whose link it was
   const apart = p.st === 4 || p.st === 8
-  return { look: look('snip'), title: T.title, rows, focus: 0.45, verdict: inQuotes(apart ? fill(T.apart, { st: p.st }) : T.v), small: T.small, call: S.call, host: 'snip.integ.life' }
+  return { look: look('snip'), title: T.title, rows, focus: 0.45, verdict: inQuotes(apart ? fill(T.apart, { st: p.st }) : p.fr ? T.fr : T.v), small: T.small, call: S.call, host: 'snip.integ.life' }
 }
 
 function clackDoc(p: Record<string, number>): Doc {

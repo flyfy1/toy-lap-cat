@@ -213,6 +213,16 @@ export const IconClack = () => (
   </svg>
 )
 
+/** snip: a pair of scissors, open, with a small folded triangle of paper between the blades. */
+export const IconSnip = () => (
+  <svg {...S}>
+    <circle cx="5.5" cy="6.5" r="2.5" />
+    <circle cx="5.5" cy="17.5" r="2.5" />
+    <path d="M7.6 7.9 20.5 16.5M7.6 16.1 20.5 7.5" />
+    <path d="M15 12h5.5v-4.2z" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -238,4 +248,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   pan: IconPan,
   roll: IconRoll,
   clack: IconClack,
+  snip: IconSnip,
 }
