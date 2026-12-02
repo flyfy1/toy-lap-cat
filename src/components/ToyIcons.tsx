@@ -192,6 +192,15 @@ export const IconPan = () => (
   </svg>
 )
 
+/** roll: a rolling pin across an uneven disc of dough. */
+export const IconRoll = () => (
+  <svg {...S}>
+    <path d="M12 3.5c4.6 0 7.6 2.6 7.8 6.6.2 3.4-1.4 6-3.6 7.2M7.6 17.4C5.3 16 4 13.6 4.2 10.4 4.5 6.2 7.6 3.5 12 3.5" />
+    <rect x="2.5" y="15.5" width="19" height="4.5" rx="2.25" transform="rotate(-8 12 17.75)" />
+    <path d="M9 9.5h.01M14 7.5h.01M13 12h.01" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -215,4 +224,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   chop: IconChop,
   skip: IconSkip,
   pan: IconPan,
+  roll: IconRoll,
 }
