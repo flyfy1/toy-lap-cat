@@ -223,6 +223,19 @@ export const IconSnip = () => (
   </svg>
 )
 
+/** stack: a capybara's head in profile (flat top, box muzzle to the left, half-shut eye, small ear, the neck going
+ *  down), a mandarin with a leaf on it. One mandarin, not two: two stacked read as an "8" at 20 px. */
+export const IconStack = () => (
+  <svg {...S}>
+    <path d="M2.6 12.2Q2.6 9.8 5 9.8H14.6Q17.6 9.8 19 12.4L21.4 20.2H9L8.4 16.8H4.6Q2.6 16.8 2.6 14.8Z" />
+    <path d="M15.4 9.7a1.4 1.4 0 0 1 2.6-.5" />
+    <path d="M11.4 12.6h1.8" />
+    <circle cx="4.6" cy="12.4" r="0.5" fill="currentColor" />
+    <circle cx="8.4" cy="7.5" r="2.2" />
+    <path d="M9.6 5.3Q9.4 3.4 11 2.8Q11.2 4.6 9.6 5.3Z" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -249,4 +262,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   roll: IconRoll,
   clack: IconClack,
   snip: IconSnip,
+  stack: IconStack,
 }
