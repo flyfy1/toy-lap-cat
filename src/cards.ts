@@ -2,7 +2,8 @@
 // A document: title, two to four rows, a verdict, one line of small print, the call line by the QR.
 // knock 功德结算单, smash 事故认定书, squish 谅解书, scratch 兑奖凭证 / 中奖凭证, charge 血压测量单, pop 快递签收单,
 // void 失物招领, peel 撕膜证明, purr (its own receipt), stamp 批阅日报, zip 保暖验收单, pour 倒酒技术鉴定书, boom 违规燃放告知单,
-// chop 刀工鉴定书, scoop 吃瓜记录, skip 水漂记录, roll 饺子皮鉴定, pan 包浆鉴定书, and the default document a toy falls back to before it has data.
+// chop 刀工鉴定书, scoop 吃瓜记录, skip 水漂记录, roll 饺子皮鉴定, pan 包浆鉴定书, snip 窗花一张, clack 压力传导报告,
+// and the default document a toy falls back to before it has data.
 import { locale, tx, type Locale, type ToyId } from './i18n'
 import { MINE, bunQuery, canon, catQuery, encodeWords, hopOut, landing, live, stats, store, type Method, type Peak } from './share'
 
@@ -1643,6 +1644,158 @@ export function panRival(): number | null {
   return m ? Number(m[0]) : null
 }
 
+// batch 5 (2026-12, specs /tmp/agent-tasks/toys-batch5/new-1.md and new-3.md section 9): snip, clack
+
+/** snip: 窗花一张 / One Window Flower. data {n flowers, c cuts, h holes, g percent removed 0–100, st 1 whole | 4 | 8};
+ *  the cut code (snipCode) is in stats.last. `left` is the paper left (100 - g); `apart` is the verdict for st 4 or 8. */
+const SNIP = {
+  en: {
+    title: 'One Window Flower',
+    cuts: ['Cuts', '{c}'], holes: ['Holes', '{h}'], left: ['Paper left', '{left}%'],
+    v: 'The one above is Grandma’s.', apart: 'It came apart in {st}. Grandma said nothing.',
+    small: 'Sweep up your own scraps.',
+    done: 'I cut a window flower: {c} cuts, {h} holes. I put one on your window too:',
+    invite: 'Red paper, already folded, scissors beside it:',
+    back: 'Cut one back',
+  },
+  'zh-CN': {
+    title: '窗花一张',
+    cuts: ['剪了', '{c} 刀'], holes: ['洞', '{h} 个'], left: ['纸还剩', '{left}%'],
+    v: '上面那张是姥姥剪的。', apart: '散成了 {st} 片。姥姥没说话。',
+    small: '纸屑请自己扫。',
+    done: '我剪了张窗花，{c} 刀，{h} 个洞。给你窗上也贴了一张：',
+    invite: '一张红纸，折好了，剪刀在旁边：',
+    back: '回一张',
+  },
+  es: {
+    title: 'Una flor de ventana',
+    cuts: ['Cortes', '{c}'], holes: ['Agujeros', '{h}'], left: ['Papel restante', '{left} %'],
+    v: 'La de arriba es de la abuela.', apart: 'Se deshizo en {st} trozos. La abuela no dijo nada.',
+    small: 'Los recortes los barres tú.',
+    done: 'He recortado una flor de ventana: {c} cortes, {h} agujeros. También te he pegado una en tu ventana:',
+    invite: 'Papel rojo ya doblado, y las tijeras al lado:',
+    back: 'Devuélvele una flor',
+  },
+  fr: {
+    title: 'Une fleur de fenêtre',
+    cuts: ['Coups de ciseaux', '{c}'], holes: ['Trous', '{h}'], left: ['Papier restant', '{left} %'],
+    v: 'Celle du dessus, c’est celle de Mamie.', apart: 'Elle s’est défaite en {st} morceaux. Mamie n’a rien dit.',
+    small: 'Les chutes, vous les balayez vous-même.',
+    done: 'J’ai découpé une fleur de fenêtre : {c} coups de ciseaux, {h} trous. J’en ai collé une sur votre fenêtre aussi :',
+    invite: 'Du papier rouge déjà plié, les ciseaux à côté :',
+    back: 'Renvoyer une fleur',
+  },
+  ja: {
+    title: '切り紙一枚',
+    cuts: ['切った', '{c} 回'], holes: ['穴', '{h} 個'], left: ['紙の残り', '{left}%'],
+    v: '上のはおばあちゃんが切ったもの。', apart: '{st} 枚にばらけた。おばあちゃんは何も言わなかった。',
+    small: '紙くずは自分で掃いてください。',
+    done: '切り紙を作った。{c} 回切って、穴が {h} 個。あなたの窓にも一枚貼っておいた：',
+    invite: '折った赤い紙と、横にはさみ：',
+    back: '一枚切って返す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+const SNIP_B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+const SNIP_CODE = /^[A-Za-z0-9_-]{4,28}(\.[A-Za-z0-9_-]{4,28}){0,5}$/
+const snipValid = (code: string) => SNIP_CODE.test(code) && code.split('.').every((s) => s.length % 2 === 0)
+/** snip's cut code (at most 173 characters; the toy writes it to stats.last at the peak): up to 6 polylines in wedge px
+ *  (origin M, x toward K, y toward C, 0–300), each already simplified to at most 14 points; a point is two base64url
+ *  characters, x then y, each round(v / 300 * 63) clamped to 0–63; polylines are joined with '.'. One-point cuts are dropped. */
+export const snipCode = (cuts: [number, number][][]) => {
+  const q = (v: number) => SNIP_B64[Math.max(0, Math.min(63, Math.round((v / 300) * 63)))]
+  return cuts.map((c) => c.slice(0, 14).map(([x, y]) => q(x) + q(y)).join('')).filter((s) => s.length >= 4).slice(0, 6).join('.')
+}
+/** snip's gift link: ?x=<snipCode> */
+export const snipQuery = (code: string) => (snipValid(code) ? `?x=${code}` : '')
+/** snip: the friend's cuts (polylines in wedge px) a recipient's upper pane is cut from; anything not matching
+ *  ^[A-Za-z0-9_-]{4,28}(\.[A-Za-z0-9_-]{4,28}){0,5}$ (or with an odd-length cut) is ignored. Extending the ends and the
+ *  10% rule are the toy's (spec section 9). */
+export function snipGift(): [number, number][][] | null {
+  if (!landing.recipient) return null
+  const x = new URLSearchParams(location.search).get('x') || ''
+  if (!snipValid(x)) return null
+  const v = (ch: string) => (SNIP_B64.indexOf(ch) * 300) / 63
+  return x.split('.').map((s) => {
+    const pts: [number, number][] = []
+    for (let i = 0; i < s.length; i += 2) pts.push([v(s[i]), v(s[i + 1])])
+    return pts
+  })
+}
+
+/** clack: 压力传导报告 / Pressure Transfer Report. data {h hits, c clacks, s stage 0–4, k most balls pulled at once};
+ *  the player's own five note labels (left to right) are in stats.words. `notes`: the default labels; `next`: the labels
+ *  that replace the last note at stages 1–4. {a} is the first label in force, {e} the last. */
+const CLACK = {
+  en: {
+    title: 'Pressure Transfer Report',
+    applied: ['Applied by', '{a}'], middle: ['Absorbed by the middle', '0%'], recv: ['Received by', '{e}, {h} times'],
+    v: 'The three in the middle confirm: it was passed on.', v_ai: 'The AI says: received.',
+    small: 'This report is not valid for a workplace injury claim.',
+    done: 'I took {h} hits on behalf of {a}. The middle absorbed 0%. And at yours:',
+    invite: 'A Newton’s cradle with the org chart stuck on it:',
+    back: 'Put our names on it',
+    notes: ['Boss', 'VP', 'Dir.', 'Mgr', 'Me'], next: ['New', 'Intern', 'Temp', 'AI'],
+  },
+  'zh-CN': {
+    title: '压力传导报告',
+    applied: ['发力', '{a}'], middle: ['中层吸收', '0%'], recv: ['承受', '{e}，{h} 次'],
+    v: '中间三位表示：已转达。', v_ai: 'AI 表示：收到。',
+    small: '本报告不能用于工伤认定。',
+    done: '我替{a}挨了 {h} 下，中层吸收 0%。你们公司呢：',
+    invite: '一个牛顿摆，上面贴着组织架构：',
+    back: '换成我们公司的',
+    notes: ['老板', '总监', '经理', '组长', '我'], next: ['新来的', '实习生', '外包', 'AI'],
+  },
+  es: {
+    title: 'Informe de transmisión de presión',
+    applied: ['Aplicada por', '{a}'], middle: ['Absorbida por los mandos medios', '0 %'], recv: ['Recibida por', '{e}, {h} veces'],
+    v: 'Los tres del medio confirman: se ha transmitido.', v_ai: 'La IA dice: recibido.',
+    small: 'Este informe no sirve para reclamar un accidente laboral.',
+    done: 'He encajado {h} golpes en nombre de {a}. Los mandos medios absorbieron el 0 %. Y en tu empresa:',
+    invite: 'Un péndulo de Newton con el organigrama pegado:',
+    back: 'Pon nuestros nombres',
+    notes: ['Jefe', 'Dir.', 'Ger.', 'Líder', 'Yo'], next: ['Nuevo', 'Junior', 'Ext.', 'IA'],
+  },
+  fr: {
+    title: 'Rapport de transmission de pression',
+    applied: ['Appliquée par', '{a}'], middle: ['Absorbée par les cadres', '0 %'], recv: ['Reçue par', '{e}, {h} fois'],
+    v: 'Les trois du milieu confirment : c’est transmis.', v_ai: 'L’IA dit : bien reçu.',
+    small: 'Ce rapport ne vaut pas déclaration d’accident du travail.',
+    done: 'J’ai encaissé {h} coups pour {a}. Les cadres ont absorbé 0 %. Et chez vous :',
+    invite: 'Un pendule de Newton avec l’organigramme collé dessus :',
+    back: 'Mettre nos noms',
+    notes: ['PDG', 'Dir.', 'Resp.', 'Chef', 'Moi'], next: ['Nouv.', 'Stag.', 'Presta', 'IA'],
+  },
+  ja: {
+    title: '圧力伝達報告書',
+    applied: ['発端', '{a}'], middle: ['中間層の吸収', '0%'], recv: ['受け止めた人', '{e}、{h} 回'],
+    v: '中間の三人いわく、伝達済みです。', v_ai: 'AI いわく、承知しました。',
+    small: 'この報告書は労災認定には使えません。',
+    done: '{a}の代わりに {h} 回くらった。中間層の吸収 0%。あなたの会社は：',
+    invite: '組織図を貼ったニュートンのゆりかご：',
+    back: 'うちの会社の名前にする',
+    notes: ['社長', '部長', '課長', '係長', '私'], next: ['新人', '研修生', '派遣', 'AI'],
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** clack's first and last labels in force: the player's own (stats.words, left to right) or the defaults; from stage 1
+ *  the last note is the stage's replacement, whatever was typed */
+const clackEnds = (p: Record<string, number> | null) => {
+  const T = CLACK[locale]
+  const s = Math.max(0, Math.min(T.next.length, Math.floor(p?.s ?? 0)))
+  return { a: stats.words?.[0] || T.notes[0], e: s ? T.next[s - 1] : stats.words?.[4] || T.notes[4], s }
+}
+/** clack's score part: h=<hits, 0–9999> (no '?': the link builder joins it after ?w= or alone) */
+export const clackQuery = (hits: number) => `h=${Math.max(0, Math.min(9999, Math.floor(hits)))}`
+/** clack: the sender's hits (?h=), when this visit is a recipient's; anything not ^\d{1,4}$ is ignored. Reads ?h= itself:
+ *  with ?w= names the landing kind is 'words'. */
+export function clackRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,4}$/.exec(new URLSearchParams(location.search).get('h') || '')
+  return m ? Number(m[0]) : null
+}
+
 // ---------- looks (the toy's own surface and paper) ----------
 
 const DARK: Look = { surface: ['#1b1b22', '#0c0c12'], grain: 'rgba(255,255,255,0.025)', paper: '#F7F4EC', ink: '#22201C', faint: 'rgba(34,32,28,0.5)', accent: '#22201C', accent2: 'rgba(34,32,28,0.35)' }
@@ -1668,6 +1821,8 @@ const LOOKS: Partial<Record<ToyId, Look>> = {
   skip: { surface: ['#2B3A67', '#141B34'], grain: 'rgba(255,255,255,0.03)', paper: '#F7F4EC', ink: '#1B2233', faint: 'rgba(27,34,51,0.5)', accent: '#D9772B', accent2: 'rgba(217,119,43,0.35)' },
   roll: { surface: ['#D6AC6E', '#B98A4C'], grain: 'rgba(255,255,255,0.07)', paper: '#FFFDF6', ink: '#3A2A18', faint: 'rgba(58,42,24,0.5)', accent: '#B3261E', accent2: 'rgba(58,42,24,0.3)' },
   pan: { surface: ['#8E9092', '#6E7073'], grain: 'rgba(255,255,255,0.05)', paper: '#FBF3E2', ink: '#3A1A0C', faint: 'rgba(58,26,12,0.5)', accent: '#8E3A1E', accent2: '#C9A24A' },
+  snip: { surface: ['#C8161D', '#8E0F14'], grain: 'rgba(255,255,255,0.05)', paper: '#FFFDF6', ink: '#3A1410', faint: 'rgba(58,20,16,0.5)', accent: '#C8161D', accent2: 'rgba(201,162,74,0.5)' },
+  clack: { surface: ['#2F3840', '#1B2127'], grain: 'rgba(255,255,255,0.03)', paper: '#FFF9D6', ink: '#22262B', faint: 'rgba(34,38,43,0.5)', accent: '#D9372B', accent2: 'rgba(34,38,43,0.3)' },
 }
 const look = (toy: ToyId) => LOOKS[toy] ?? LOOKS.purr!
 
@@ -1687,7 +1842,7 @@ const GIFT_PAGE: ToyId[] = ['knock', 'smash', 'scratch', 'squish', 'purr']
 export function shareUrl(toy: ToyId, method?: Method): string {
   let q = ''
   if (toy === 'scratch' && stats.words?.length) q = `?g=${b64u(stats.words.join(','))}`
-  else if ((toy === 'smash' || toy === 'knock' || toy === 'stamp') && stats.words?.length) q = `?w=${encodeWords(stats.words)}`
+  else if ((toy === 'smash' || toy === 'knock' || toy === 'stamp' || toy === 'clack') && stats.words?.length) q = `?w=${encodeWords(stats.words)}`
   else if (toy === 'purr') q = catQuery(stats.name || '', stats.coat || '')
   else if (toy === 'squish') q = bunQuery(stats.name || '', stats.skin || '')
   // pop and void carry the sender's time as a challenge; a peel link starts on the object left for the recipient
@@ -1709,6 +1864,10 @@ export function shareUrl(toy: ToyId, method?: Method): string {
   // roll: the wrapper's outline and roundness (stats.last, 18 characters); pan: the sender's whole days
   else if (toy === 'roll' && store.done && stats.last) q = rollQuery(stats.last)
   else if (toy === 'pan' && store.done && store.peak?.data.d) q = panQuery(store.peak.data.d)
+  // snip: the cut code (stats.last, at most 173 characters)
+  else if (toy === 'snip' && store.done && stats.last) q = snipQuery(stats.last)
+  // clack: its names ride the shared ?w= branch above; the sender's hits follow as &h= (or ?h= alone)
+  if (toy === 'clack' && store.done && store.peak?.data.h) q += `${q ? '&' : '?'}${clackQuery(store.peak.data.h)}`
   const base = `https://${toy}.integ.life/${q && GIFT_PAGE.includes(toy) ? 'g/' : ''}`
   if (method) q += `${q ? '&' : '?'}r=${method}${hopOut()}`
   return base + q
@@ -1835,6 +1994,16 @@ export function shareText(toy: ToyId): string {
       const p = store.peak?.data
       return store.done && p?.d ? fill(T.done, { age: panAge(p.d), finish: T.lc[panStage(p)] }) : T.invite
     }
+    case 'snip': {
+      const T = SNIP[locale]
+      const p = store.peak?.data
+      return store.done && p?.c ? fill(T.done, { c: p.c, h: p.h ?? 0 }) : T.invite
+    }
+    case 'clack': {
+      const T = CLACK[locale]
+      const p = store.peak?.data
+      return store.done && p?.h ? fill(T.done, { a: clackEnds(p).a, h: p.h }) : T.invite
+    }
     default:
       return (n && tx(`share_${toy}_stat`, { n })) || tx(`share_${toy}`)
   }
@@ -1852,6 +2021,8 @@ export function primaryLabel(toy: ToyId) {
   if (toy === 'skip' && store.done && skipRival()) return SKIP[locale].back
   if (toy === 'roll' && store.done && rollGift()) return ROLL[locale].back
   if (toy === 'pan' && store.done && panRival() !== null) return PAN[locale].back
+  if (toy === 'snip' && store.done && snipGift()) return SNIP[locale].back
+  if (toy === 'clack' && store.done && (clackRival() !== null || landing.kind === 'words')) return CLACK[locale].back
   return toy === 'purr' ? PURR[locale].reply : S.reply
 }
 
@@ -2191,6 +2362,31 @@ function panDoc(p: Record<string, number>): Doc {
   return { look: look('pan'), title: T.title, rows, focus: 0.52, verdict: inQuotes(T.v[g]), small: fill(T.small, { r: Math.max(0, Math.floor(p.r ?? 0)) }), call: S.call, host: 'pan.integ.life' }
 }
 
+// batch 5: as batch 4, each falls back to defaultDoc while the toy has no data yet
+
+function snipDoc(p: Record<string, number>): Doc {
+  const T = SNIP[locale]
+  const g = Math.max(0, Math.min(100, Math.round(p.g ?? 0)))
+  const rows: [string, string][] = [
+    [T.cuts[0], fill(T.cuts[1], { c: p.c ?? 0 })],
+    [T.holes[0], fill(T.holes[1], { h: p.h ?? 0 })],
+    [T.left[0], fill(T.left[1], { left: 100 - g })],
+  ]
+  const apart = p.st === 4 || p.st === 8
+  return { look: look('snip'), title: T.title, rows, focus: 0.45, verdict: inQuotes(apart ? fill(T.apart, { st: p.st }) : T.v), small: T.small, call: S.call, host: 'snip.integ.life' }
+}
+
+function clackDoc(p: Record<string, number>): Doc {
+  const T = CLACK[locale]
+  const { a, e, s } = clackEnds(p)
+  const rows: [string, string][] = [
+    [T.applied[0], fill(T.applied[1], { a })],
+    [T.middle[0], T.middle[1]],
+    [T.recv[0], fill(T.recv[1], { e, h: p.h ?? 0 })],
+  ]
+  return { look: look('clack'), title: T.title, rows, focus: 0.6, verdict: inQuotes(s >= 4 ? T.v_ai : T.v), small: T.small, call: S.call, host: 'clack.integ.life' }
+}
+
 /** Every toy without its own document yet: its name and its current share line. */
 function defaultDoc(toy: ToyId): Doc {
   const line = strip(shareText(toy)).replace(/\s*[:：]\s*$/, '')
@@ -2220,6 +2416,9 @@ export function buildDoc(toy: ToyId, peak: Peak | null): Doc {
     if (toy === 'skip' && p.n) return skipDoc(p)
     if (toy === 'roll' && p.n) return rollDoc(p)
     if (toy === 'pan' && p.d) return panDoc(p)
+    // snip: a four / eight peak has no pasted flower (n 0) but always cuts; clack: a peak always follows a release (k)
+    if (toy === 'snip' && p.c) return snipDoc(p)
+    if (toy === 'clack' && p.k) return clackDoc(p)
   }
   return (toy === 'scratch' && scratchDoc(p)) || defaultDoc(toy)
 }

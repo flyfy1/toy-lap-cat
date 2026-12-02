@@ -36,4 +36,6 @@ export default {
   'pan-dish': ['Ce son me dit quelque chose. Il y a un objet pour ça.', 'Frapper', 'Les noix, puis le poisson de bois. Belle matinée.'],
   'pan-crack': ['Pas ces deux-là. À côté, il y en a un à écraser.', 'Écraser', 'Celui-ci, écrase-le. Personne ne le collectionne.'],
   'scratch-prize_glass':['', 'Casser', 'La vitre gagnée. Ni reprise ni échange.'],
+  'snip-scraps': ['Des chutes rouges par terre. À côté, il y en a plus.', 'Allumer', 'Ici aussi, du papier rouge par terre. Personne ne l’a coupé.'],
+  'clack-quit': ['La démission est écrite. Il manque le tampon du chef.', 'Tamponner', 'Cette fois, le tampon est à toi. Commence par la pile.'],
 } satisfies Copy

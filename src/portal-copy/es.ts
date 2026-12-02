@@ -36,4 +36,6 @@ export default {
   'pan-dish': ['Ese sonido me suena. Hay algo hecho para eso.', 'Golpear', 'Primero las nueces, luego el pez de madera.'],
   'pan-crack': ['Estas dos no. Al lado hay algo que sí se aplasta.', 'Aplastar', 'Esto sí se puede aplastar. Nadie lo colecciona.'],
   'scratch-prize_glass':['', 'Romper', 'El cristal que te tocó. No se devuelve.'],
+  'snip-scraps': ['Recortes rojos por el suelo. Al lado hay más.', 'Encender', 'Aquí también hay papel rojo en el suelo. Nadie lo cortó.'],
+  'clack-quit': ['La renuncia está escrita. Falta el sello del jefe.', 'Sellar', 'Esta vez el sello es tuyo. Empieza por el montón.'],
 } satisfies Copy

@@ -36,4 +36,6 @@ export default {
   'roll-ball': ['This lump wants squeezing. Wrong counter.', 'Squeeze', 'A cousin of the dough. No rolling, only squeezing.'],
   'pan-dish': ['Familiar sound. There is a thing made for it.', 'Knock', 'Walnuts, then the wooden fish. A full morning.'],
   'pan-crack': ['Not these two. Next door has one to crush.', 'Crush', 'Crush this one freely. Nobody collects it.'],
+  'snip-scraps': ['Red scraps on the floor. Next door has more.', 'Light one', 'More red paper on the ground here. Nobody cut it.'],
+  'clack-quit': ['The resignation is written. It needs a stamp.', 'Stamp it', 'This time the stamp is yours. Start with the pile.'],
 } satisfies Copy

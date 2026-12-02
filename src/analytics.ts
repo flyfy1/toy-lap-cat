@@ -33,6 +33,8 @@ const TITLES: Record<ToyId, string> = {
   skip: 'Skipping Stones',
   roll: 'Roll It Out',
   pan: 'Worry Walnuts',
+  snip: 'Snip and Unfold',
+  clack: 'Pass It Down',
 }
 
 type W = Window & { dataLayer?: unknown[] }
@@ -95,6 +97,8 @@ export type ActKind =
   | 'fling' | 'rings' | 'far' // skip
   | 'roll' | 'wrap' | 'flour' // roll
   | 'lap' | 'bump' | 'crack' // pan
+  | 'snip' | 'unfold' | 'paste' // snip
+  | 'draw' | 'clack' | 'quit' // clack
 
 let eng: ((kind: string) => void) | null = null
 const queued: string[] = []

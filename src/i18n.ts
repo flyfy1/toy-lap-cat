@@ -11,8 +11,8 @@ export type Locale = (typeof LOCALES)[number]
 /** The live toys: listed in the More menu (their names for it are in names.ts). */
 export type LiveId = 'charge' | 'void' | 'smash' | 'pop' | 'knock' | 'purr' | 'squish' | 'scratch' | 'peel' | 'twirl' | 'yoink' | 'silk' | 'crunch' | 'pour' | 'scoop' | 'boom' | 'zip' | 'stamp' | 'chop' | 'skip' | 'pan' | 'roll'
 /** Every toy id. Each toy keeps its own name (name_<id>, five languages) in its strings.ts; at launch it joins
- *  LiveId and names.ts, the More menu, and Icons TOY_ICONS. */
-export type ToyId = LiveId
+ *  LiveId and names.ts, the More menu, and Icons TOY_ICONS. Batch 5 (2026-12, not live yet): snip, clack. */
+export type ToyId = LiveId | 'snip' | 'clack'
 
 const en = {
   share: "Share",
