@@ -3,8 +3,8 @@
 // knock 功德结算单, smash 事故认定书, squish 谅解书, scratch 兑奖凭证 / 中奖凭证, charge 血压测量单, pop 快递签收单,
 // void 失物招领, peel 撕膜证明, purr (its own receipt), stamp 批阅日报, zip 保暖验收单, pour 倒酒技术鉴定书, boom 违规燃放告知单,
 // chop 刀工鉴定书, scoop 吃瓜记录, skip 水漂记录, roll 饺子皮鉴定, pan 包浆鉴定书, snip 窗花一张, clack 压力传导报告,
-// stack 情绪稳定证明, sweep 值日表, blow 维修记录, fan 降火记录, hop 检讨书, fog 车窗留言, and the default document a toy
-// falls back to before it has data.
+// stack 情绪稳定证明, sweep 值日表, blow 维修记录, fan 降火记录, hop 检讨书, fog 车窗留言, thread 针线活记录,
+// split 掰筷子质检报告, knot 解线记录, and the default document a toy falls back to before it has data.
 import { locale, toyHost, tx, type Locale, type ToyId } from './i18n'
 import { MINE, bunQuery, canon, catQuery, encodeWords, hopOut, landing, live, stats, store, type Method, type Peak } from './share'
 
@@ -2171,6 +2171,191 @@ const FOG = {
   },
 } satisfies Record<Locale, Record<string, string | string[]>>
 
+// batch 8 (2026-12, specs /tmp/agent-tasks/toys-batch8/new-1.md, new-2.md, new-3.md section 9): thread, split, knot
+
+/** thread: 针线活记录 / Needlework Record. data {n needles threaded, f rims (frayed ends), o first-try passes}. */
+const THREAD = {
+  en: {
+    title: 'Needlework Record',
+    threaded: ['Needles threaded', '{n}'], first: ['First try', '{o}'], frayed: ['Frayed ends', '{f}'],
+    v: 'Young eyes. I knew it.',
+    small: 'Grandma’s glasses are on her head.',
+    done: 'I threaded {n} needles for Grandma. She says one more:',
+    invite: 'Grandma says your eyes are young. Thread this:',
+    back: 'Let me try one',
+  },
+  'zh-CN': {
+    title: '针线活记录',
+    threaded: ['穿针', '{n} 根'], first: ['一次就过', '{o} 根'], frayed: ['线头开花', '{f} 次'],
+    v: '还是年轻人眼神好。',
+    small: '奶奶的老花镜在她头上。',
+    done: '我替奶奶穿了 {n} 根针。她说还差一根：',
+    invite: '奶奶说你眼神好。来穿个针：',
+    back: '我也穿一根',
+  },
+  es: {
+    title: 'Registro de costura',
+    threaded: ['Agujas enhebradas', '{n}'], first: ['A la primera', '{o}'], frayed: ['Puntas deshilachadas', '{f}'],
+    v: 'Vista joven. Lo sabía.',
+    small: 'Las gafas de la abuela están en su cabeza.',
+    done: 'He enhebrado {n} agujas para la abuela. Dice que falta una:',
+    invite: 'La abuela dice que tienes buena vista. Enhebra esta:',
+    back: 'Déjame enhebrar una',
+  },
+  fr: {
+    title: 'Relevé de couture',
+    threaded: ['Aiguilles enfilées', '{n}'], first: ['Du premier coup', '{o}'], frayed: ['Bouts effilochés', '{f}'],
+    v: 'Les jeunes yeux. Je le savais.',
+    small: 'Les lunettes de mamie sont sur sa tête.',
+    done: 'J’ai enfilé {n} aiguilles pour mamie. Elle dit qu’il en manque une :',
+    invite: 'Mamie dit que vous avez de bons yeux. Enfilez celle-ci :',
+    back: 'À moi d’en enfiler une',
+  },
+  ja: {
+    title: '針仕事の記録',
+    threaded: ['糸を通した針', '{n} 本'], first: ['一回で通った', '{o} 本'], frayed: ['糸先がほつれた', '{f} 回'],
+    v: 'やっぱり若い人は目がいい。',
+    small: 'おばあちゃんの老眼鏡は頭の上。',
+    done: 'おばあちゃんの代わりに針を {n} 本通した。あと一本だって：',
+    invite: 'おばあちゃんが『目がいいね』って。この針に糸を通して：',
+    back: '私も一本通す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** thread's link: ?q=<needles threaded, 0–999> */
+export const threadQuery = (n: number) => `?q=${Math.max(0, Math.min(999, Math.floor(n)))}`
+/** thread: the sender's needles threaded (?q=), when this visit is a recipient's; anything not ^\d{1,3}$ is ignored. */
+export function threadRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,3}$/.exec(new URLSearchParams(location.search).get('q') || '')
+  return m ? Number(m[0]) : null
+}
+
+/** split: 掰筷子质检报告 / Chopstick Inspection Report. data {n pairs, p clean pairs, b beheaded pairs, s best run of clean
+ *  pairs}. `v0` and `done0` when no pair came out clean (p = 0). */
+const SPLIT = {
+  en: {
+    title: 'Chopstick Inspection Report',
+    pairs: ['Pairs split', '{n}'], perfect: ['Perfect', '{p}'], beheaded: ['Beheaded', '{b}'],
+    v: 'Perfect. Nobody saw.', v0: 'One fat, one thin.',
+    small: 'The order came with one pair.',
+    done: 'I split {p} perfect pairs out of {n}. Your turn:',
+    done0: 'I split {n} pairs and not one came out even. Your turn:',
+    invite: 'One pair of disposable chopsticks. See if you can split it clean:',
+    back: 'Let me split one',
+  },
+  'zh-CN': {
+    title: '掰筷子质检报告',
+    pairs: ['掰了', '{n} 双'], perfect: ['完美', '{p} 双'], beheaded: ['断头', '{b} 双'],
+    v: '完美。没人看见。', v0: '一根胖，一根瘦。',
+    small: '外卖只送了一双。',
+    done: '我掰出了 {p} 双完美的筷子，一共掰了 {n} 双。你来：',
+    done0: '我掰了 {n} 双筷子，没有一双是齐的。你来：',
+    invite: '一双一次性筷子。看你能不能掰齐：',
+    back: '我也掰一双',
+  },
+  es: {
+    title: 'Informe de calidad: palillos',
+    pairs: ['Pares separados', '{n}'], perfect: ['Perfectos', '{p}'], beheaded: ['Descabezados', '{b}'],
+    v: 'Perfecto. Nadie lo vio.', v0: 'Uno gordo, uno flaco.',
+    small: 'El pedido trajo un solo par.',
+    done: 'He separado {p} pares perfectos de {n}. Te toca:',
+    done0: 'He separado {n} pares de palillos y ni uno salió parejo. Te toca:',
+    invite: 'Un par de palillos desechables. A ver si los separas limpios:',
+    back: 'Déjame separar un par',
+  },
+  fr: {
+    title: 'Rapport d’inspection : baguettes',
+    pairs: ['Paires séparées', '{n}'], perfect: ['Parfaites', '{p}'], beheaded: ['Décapitées', '{b}'],
+    v: 'Parfait. Personne n’a vu.', v0: 'Une grosse, une maigre.',
+    small: 'La commande n’avait qu’une paire.',
+    done: 'J’ai séparé {p} paires parfaites sur {n}. À vous :',
+    done0: 'J’ai séparé {n} paires de baguettes, pas une seule bien droite. À vous :',
+    invite: 'Une paire de baguettes jetables. Voyons si vous la séparez net :',
+    back: 'À moi d’en séparer une',
+  },
+  ja: {
+    title: '割り箸検品報告書',
+    pairs: ['割った', '{n} 膳'], perfect: ['完璧', '{p} 膳'], beheaded: ['頭が取れた', '{b} 膳'],
+    v: '完璧。誰も見ていない。', v0: '片方太くて、片方細い。',
+    small: '出前の箸は一膳だけ。',
+    done: '割り箸を {n} 膳割って、完璧なのは {p} 膳。次はあなた：',
+    done0: '割り箸を {n} 膳割って、きれいに割れたのはゼロ。次はあなた：',
+    invite: '割り箸が一膳。きれいに割れるかな：',
+    back: '私も一膳割る',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** split's link: ?a=<best run of clean pairs, 0–99>; the link builder sends it only when the run is at least 1 */
+export const splitQuery = (s: number) => `?a=${Math.max(0, Math.min(99, Math.floor(s)))}`
+/** split: the sender's best clean run (?a=), when this visit is a recipient's; anything not ^\d{1,2}$ is ignored. */
+export function splitRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,2}$/.exec(new URLSearchParams(location.search).get('a') || '')
+  return m ? Number(m[0]) : null
+}
+
+/** knot: 解线记录 / Untangling Record. data {n solves, m moves on the last level, p its par, x its starting crossings,
+ *  lv its level 1–5, seed its seed 1–9999}; lv and seed are only for the link (same tangle), never on the card. */
+const KNOT = {
+  en: {
+    title: 'Untangling Record',
+    undone: ['Tangles undone', '{n}'], crossed: ['This one', '{x} crossings'], moves: ['Moves', '{m} (par {p})'],
+    v: 'Three seconds in a pocket. Tangled again.',
+    small: 'Not one song heard.',
+    done: 'I undid this tangle in {m} moves. Same tangle, your turn:',
+    invite: 'A tangle of earphones. Undo it:',
+    back: 'Let me undo one',
+  },
+  'zh-CN': {
+    title: '解线记录',
+    undone: ['解开', '{n} 团'], crossed: ['这一团', '缠了 {x} 处'], moves: ['用了', '{m} 下（最多该 {p} 下）'],
+    v: '放进口袋三秒。又缠上了。',
+    small: '一首歌没听。',
+    done: '这团耳机线我 {m} 下解开。同一团给你：',
+    invite: '一团耳机线。解开它：',
+    back: '我也解一团',
+  },
+  es: {
+    title: 'Registro de desenredos',
+    undone: ['Enredos deshechos', '{n}'], crossed: ['Este', '{x} cruces'], moves: ['Movimientos', '{m} (par {p})'],
+    v: 'Tres segundos en el bolsillo. Otra vez enredado.',
+    small: 'Ni una canción escuchada.',
+    done: 'Deshice este enredo en {m} movimientos. El mismo enredo, te toca:',
+    invite: 'Un enredo de auriculares. Deshazlo:',
+    back: 'Déjame deshacer uno',
+  },
+  fr: {
+    title: 'Relevé de démêlage',
+    undone: ['Nœuds défaits', '{n}'], crossed: ['Celui-ci', '{x} croisements'], moves: ['Coups', '{m} (par {p})'],
+    v: 'Trois secondes dans la poche. Encore emmêlé.',
+    small: 'Pas une chanson écoutée.',
+    done: 'J’ai démêlé ce nœud en {m} coups. Le même nœud, à vous :',
+    invite: 'Des écouteurs emmêlés. Démêlez-les :',
+    back: 'À moi d’en démêler un',
+  },
+  ja: {
+    title: 'ほどき記録',
+    undone: ['ほどいた', '{n} 回'], crossed: ['今回の絡まり', '{x} か所'], moves: ['手数', '{m} 手（目安 {p} 手）'],
+    v: 'ポケットに三秒。また絡まった。',
+    small: '一曲も聴いていない。',
+    done: 'このイヤホンの絡まりを {m} 手でほどいた。同じ絡まりをどうぞ：',
+    invite: '絡まったイヤホン。ほどいて：',
+    back: '私もほどく',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** knot's link: ?z=<level 1–5>-<seed 0–9999>-<moves 0–999>, the same tangle for the recipient */
+export const knotQuery = (lv: number, seed: number, m: number) =>
+  `?z=${Math.max(1, Math.min(5, Math.floor(lv)))}-${Math.max(0, Math.min(9999, Math.floor(seed)))}-${Math.max(0, Math.min(999, Math.floor(m)))}`
+/** knot: the sender's level, seed and moves (?z=), when this visit is a recipient's; anything not
+ *  ^[1-5]-\d{1,4}-\d{1,3}$ is ignored. */
+export function knotRival(): { lv: number; seed: number; m: number } | null {
+  if (!landing.recipient) return null
+  const m = /^([1-5])-(\d{1,4})-(\d{1,3})$/.exec(new URLSearchParams(location.search).get('z') || '')
+  return m ? { lv: Number(m[1]), seed: Number(m[2]), m: Number(m[3]) } : null
+}
+
 // ---------- looks (the toy's own surface and paper) ----------
 
 const DARK: Look = { surface: ['#1b1b22', '#0c0c12'], grain: 'rgba(255,255,255,0.025)', paper: '#F7F4EC', ink: '#22201C', faint: 'rgba(34,32,28,0.5)', accent: '#22201C', accent2: 'rgba(34,32,28,0.35)' }
@@ -2204,6 +2389,9 @@ const LOOKS: Partial<Record<ToyId, Look>> = {
   fan: { surface: ['#3A4038', '#262B25'], grain: 'rgba(255,255,255,0.03)', paper: '#F3EAD6', ink: '#1E1A16', faint: 'rgba(30,26,22,0.5)', accent: '#B5281C', accent2: 'rgba(30,26,22,0.3)' },
   hop: { surface: ['#C49A5A', '#8F6A3A'], grain: 'rgba(60,40,10,0.05)', paper: '#FBF7EA', ink: '#23324F', faint: 'rgba(35,50,79,0.5)', accent: '#C0392B', accent2: 'rgba(35,50,79,0.3)' },
   fog: { surface: ['#1B2740', '#0E1420'], grain: 'rgba(255,255,255,0.03)', paper: '#E9EEF2', ink: '#1A2230', faint: 'rgba(26,34,48,0.5)', accent: '#C8452E', accent2: 'rgba(26,34,48,0.3)' },
+  thread: { surface: ['#4A3526', '#2E2018'], grain: 'rgba(255,255,255,0.03)', paper: '#FFF8EA', ink: '#3A2A1C', faint: 'rgba(58,42,28,0.5)', accent: '#A3221B', accent2: 'rgba(58,42,28,0.3)' },
+  split: { surface: ['#D8D9D6', '#C2C4C0'], grain: 'rgba(0,0,0,0.03)', paper: '#FFFFFF', ink: '#22262B', faint: 'rgba(34,38,43,0.5)', accent: '#B5281C', accent2: 'rgba(34,38,43,0.3)' },
+  knot: { surface: ['#8C939A', '#6E757C'], grain: 'rgba(255,255,255,0.04)', paper: '#F7F7F4', ink: '#22262B', faint: 'rgba(34,38,43,0.5)', accent: '#F08A24', accent2: 'rgba(34,38,43,0.3)' },
 }
 const look = (toy: ToyId) => LOOKS[toy] ?? LOOKS.purr!
 
@@ -2255,6 +2443,11 @@ export function shareUrl(toy: ToyId, method?: Method): string {
   else if (toy === 'sweep' && store.done && store.peak?.data.u) q = sweepQuery(store.peak.data.u)
   // hop: the sender's times over the line (none: the plain link)
   else if (toy === 'hop' && store.done && store.peak?.data.l) q = hopQuery(store.peak.data.l)
+  // thread: needles threaded; split: the best clean run, only from 1 (else the plain link); knot: the level, seed and
+  // moves of the last solve, so the recipient gets the same tangle
+  else if (toy === 'thread' && store.done && store.peak?.data.n) q = threadQuery(store.peak.data.n)
+  else if (toy === 'split' && store.done && (store.peak?.data.s ?? 0) >= 1) q = splitQuery(store.peak!.data.s)
+  else if (toy === 'knot' && store.done && store.peak?.data.lv && store.peak.data.seed !== undefined && store.peak.data.m) q = knotQuery(store.peak.data.lv, store.peak.data.seed, store.peak.data.m)
   if (toy === 'clack' && store.done && store.peak?.data.h) q += `${q ? '&' : '?'}${clackQuery(store.peak.data.h)}`
   // stack: its labels ride the shared ?w= branch above; the sender's best height follows as &e= (or ?e= alone)
   if (toy === 'stack' && store.done && store.peak?.data.n) q += `${q ? '&' : '?'}${stackQuery(store.peak.data.n)}`
@@ -2427,6 +2620,23 @@ export function shareText(toy: ToyId): string {
       // words or not: the same test as the ?w= link
       return store.done && (p?.s || p?.h) ? (stats.words?.length ? T.done : T.done0) : T.invite
     }
+    case 'thread': {
+      const T = THREAD[locale]
+      const p = store.peak?.data
+      return store.done && p?.n ? fill(T.done, { n: p.n }) : T.invite
+    }
+    case 'split': {
+      const T = SPLIT[locale]
+      const p = store.peak?.data
+      // no clean pair yet: its own line (not "0 perfect pairs")
+      return store.done && p?.n ? fill(p.p ? T.done : T.done0, { n: p.n, p: p.p ?? 0 }) : T.invite
+    }
+    case 'knot': {
+      const T = KNOT[locale]
+      const p = store.peak?.data
+      // the same test as the ?z= link, so the line never promises a tangle the link does not carry
+      return store.done && p?.lv && p.seed !== undefined && p.m ? fill(T.done, { m: p.m }) : T.invite
+    }
     default:
       return (n && tx(`share_${toy}_stat`, { n })) || tx(`share_${toy}`)
   }
@@ -2452,6 +2662,9 @@ export function primaryLabel(toy: ToyId) {
   if (toy === 'fan' && store.done && landing.kind === 'words') return FAN[locale].back
   if (toy === 'hop' && store.done && hopRival() !== null) return HOP[locale].back
   if (toy === 'fog' && store.done && landing.kind === 'words') return FOG[locale].back
+  if (toy === 'thread' && store.done && threadRival() !== null) return THREAD[locale].back
+  if (toy === 'split' && store.done && splitRival() !== null) return SPLIT[locale].back
+  if (toy === 'knot' && store.done && knotRival()) return KNOT[locale].back
   return toy === 'purr' ? PURR[locale].reply : S.reply
 }
 
@@ -2883,6 +3096,38 @@ function fogDoc(p: Record<string, number>): Doc {
   return { look: look('fog'), title: T.title, rows, focus: 0.5, verdict: inQuotes(T.v), small: T.small, call: S.call, host: 'fog.integ.life' }
 }
 
+// batch 8: as batch 7, each falls back to defaultDoc while the toy has no data yet
+
+function threadDoc(p: Record<string, number>): Doc {
+  const T = THREAD[locale]
+  const rows: [string, string][] = [
+    [T.threaded[0], fill(T.threaded[1], { n: p.n ?? 0 })],
+    [T.first[0], fill(T.first[1], { o: p.o ?? 0 })],
+    [T.frayed[0], fill(T.frayed[1], { f: p.f ?? 0 })],
+  ]
+  return { look: look('thread'), title: T.title, rows, focus: 0.3, verdict: inQuotes(T.v), small: T.small, call: S.call, host: 'thread.integ.life' }
+}
+
+function splitDoc(p: Record<string, number>): Doc {
+  const T = SPLIT[locale]
+  const rows: [string, string][] = [
+    [T.pairs[0], fill(T.pairs[1], { n: p.n ?? 0 })],
+    [T.perfect[0], fill(T.perfect[1], { p: p.p ?? 0 })],
+    [T.beheaded[0], fill(T.beheaded[1], { b: p.b ?? 0 })],
+  ]
+  return { look: look('split'), title: T.title, rows, focus: 0.28, verdict: inQuotes(p.p ? T.v : T.v0), small: T.small, call: S.call, host: 'split.integ.life' }
+}
+
+function knotDoc(p: Record<string, number>): Doc {
+  const T = KNOT[locale]
+  const rows: [string, string][] = [
+    [T.undone[0], fill(T.undone[1], { n: p.n ?? 0 })],
+    [T.crossed[0], fill(T.crossed[1], { x: p.x ?? 0 })],
+    [T.moves[0], fill(T.moves[1], { m: p.m ?? 0, p: p.p ?? 0 })],
+  ]
+  return { look: look('knot'), title: T.title, rows, focus: 0.5, verdict: inQuotes(T.v), small: T.small, call: S.call, host: 'knot.integ.life' }
+}
+
 /** Every toy without its own document yet: its name and its current share line. */
 function defaultDoc(toy: ToyId): Doc {
   const line = strip(shareText(toy)).replace(/\s*[:：]\s*$/, '')
@@ -2925,6 +3170,10 @@ export function buildDoc(toy: ToyId, peak: Peak | null): Doc {
     if (toy === 'fan' && (p.c || p.o)) return fanDoc(p)
     if (toy === 'hop' && (p.l || p.f || p.b)) return hopDoc(p)
     if (toy === 'fog' && (p.s || p.h)) return fogDoc(p)
+    // thread, split, knot: a peakEvery peak before the first needle / pair / solve falls back
+    if (toy === 'thread' && p.n) return threadDoc(p)
+    if (toy === 'split' && p.n) return splitDoc(p)
+    if (toy === 'knot' && p.n) return knotDoc(p)
   }
   return (toy === 'scratch' && scratchDoc(p)) || defaultDoc(toy)
 }

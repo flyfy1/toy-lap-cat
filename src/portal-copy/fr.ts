@@ -50,4 +50,10 @@ export default {
   'hop-cart': ['Une cartouche dans la trousse. L’image saute.', 'Souffler', 'Celle de ton voisin. Souffle d’abord, puis insère.'],
   'fog-cat': ['Un chat à cette fenêtre. Pas de buée chez lui.', 'Caresser', 'Celui que tu as vu du bus. Cette fois, tu l’atteins.'],
   'fog-tap': ['On ne tape pas sur la vitre du bus. À côté, on casse.', 'Casser', 'Ce n’est pas une vitre de bus. Le chauffeur ne voit rien.', 'LUNDI'],
+  'thread-tin': ['Pas de biscuits dans la boîte à biscuits. À côté, si.', 'Croquer', 'La boîte de mamie ne contenait que du fil. Ici, ça croustille.'],
+  'thread-cushion': ['La pelote est molle, mais elle pique. Pas sa voisine.', 'Écraser', 'Presse autant que tu veux. Ici, pas d’aiguilles.'],
+  'split-good': ['Une paire parfaite. Ça mérite un coup de tampon.', 'Tamponner', 'Contrôle qualité validé. Le tampon est là.'],
+  'split-sleeve': ['Un étui vide. À côté, un film à décoller.', 'Décoller', 'Plus d’étuis. Ce film devrait t’occuper.'],
+  'knot-lint': ['Une peluche de poche. Elle a tout vu.', 'Aller voir', 'Tout ce qui traîne dans une poche finit ici.'],
+  'knot-bud': ['Démêlé. Dans les écouteurs, ça ronronne.', 'Écouter', 'Le ronron dans tes écouteurs venait d’ici.'],
 } satisfies Copy

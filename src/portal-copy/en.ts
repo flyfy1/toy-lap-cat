@@ -50,4 +50,10 @@ export default {
   'hop-cart': ['A game cartridge in the pencil case. Glitchy.', 'Blow', 'The one from your deskmate. Blow first, then insert.'],
   'fog-cat': ['A cat in that window. No fog on its side.', 'Pet it', 'The one you saw from the bus. This time you can reach.'],
   'fog-tap': ['Not the bus window. Next door you can smash.', 'Go smash', 'This is not a bus window. The driver cannot see you.', 'MONDAY'],
+  'thread-tin': ['No biscuits in the biscuit tin. Try next door.', 'Crunch', 'Grandma’s tin only had thread in it. This one is crisp.'],
+  'thread-cushion': ['The pincushion is soft. And full of pins.', 'Squish', 'Squeeze all you like. No needles in this one.'],
+  'split-good': ['A perfect pair. That deserves a stamp.', 'Stamp it', 'Passed inspection. The stamp is here. Help yourself.'],
+  'split-sleeve': ['An empty paper sleeve. Next door: fresh film.', 'Peel', 'No more sleeves. This film should keep you busy.'],
+  'knot-lint': ['Pocket lint. It saw how the cable got tangled.', 'Go look', 'Everything in a pocket ends up here in the end.'],
+  'knot-bud': ['Untangled. Something purrs in the earbuds.', 'Listen', 'The purring in your earbuds came from here.'],
 } satisfies Copy

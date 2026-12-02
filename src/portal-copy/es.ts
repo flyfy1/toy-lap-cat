@@ -50,4 +50,10 @@ export default {
   'hop-cart': ['Hay un cartucho en el estuche. Sale con rayas.', 'Soplar', 'El de tu compañero. Primero sopla, luego mételo.'],
   'fog-cat': ['Un gato en esa ventana. Allí no hay vaho.', 'Acariciar', 'El que viste desde el autobús. Ahora sí llegas.'],
   'fog-tap': ['La ventanilla no se golpea. Al lado se puede romper.', 'Romper', 'Esto no es una ventanilla. El conductor no te ve.', 'LUNES'],
+  'thread-tin': ['En la lata de galletas solo hay hilo. Al lado, cruje.', 'Crujir', 'La lata de la abuela solo tenía hilo. Esto sí cruje.'],
+  'thread-cushion': ['El alfiletero es blando, pero pincha. Su vecino no.', 'Aplastar', 'Aprieta lo que quieras. Aquí no hay agujas.'],
+  'split-good': ['Un par perfecto. Se merece un sello.', 'Sellar', 'Control de calidad superado. El sello está aquí.'],
+  'split-sleeve': ['Una funda vacía. Al lado queda un plástico por quitar.', 'Despegar', 'Ya no hay fundas. Este plástico te entretendrá.'],
+  'knot-lint': ['Pelusa del bolsillo. Vio cómo se enredó el cable.', 'Ir a ver', 'Todo lo que hay en un bolsillo acaba aquí.'],
+  'knot-bud': ['Desenredado. En los auriculares suena un ronroneo.', 'Escuchar', 'El ronroneo de tus auriculares venía de aquí.'],
 } satisfies Copy
