@@ -5,7 +5,7 @@ import { IconInfo } from './Icons'
 import { TOY_ICONS } from './ToyIcons'
 
 /** The live toys. */
-const SITES: LiveId[] = ['charge', 'void', 'smash', 'pop', 'knock', 'purr', 'squish', 'scratch', 'peel', 'twirl', 'yoink', 'silk', 'crunch', 'pour', 'scoop', 'boom', 'zip', 'stamp', 'chop', 'skip', 'pan', 'roll', 'clack', 'snip', 'stack', 'blow', 'sweep', 'hop', 'fog', 'fan']
+const SITES: LiveId[] = ['charge', 'void', 'smash', 'pop', 'knock', 'purr', 'squish', 'scratch', 'peel', 'twirl', 'yoink', 'silk', 'crunch', 'pour', 'scoop', 'boom', 'zip', 'stamp', 'chop', 'skip', 'pan', 'roll', 'clack', 'snip', 'stack', 'blow', 'sweep', 'hop', 'fog', 'fan', 'split']
 
 /** The open More menu: every live toy with its glyph, How to play, games.integ.life, lab.integ.life (portal_go
  *  {from, to: lab, obj: more}; the lab's kit.js sends portal_arrive for ?from=<toy>). Its own chunk (names.ts and

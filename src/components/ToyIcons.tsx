@@ -283,6 +283,15 @@ export const IconFan = () => (
   </svg>
 )
 
+/** split: a pair of disposable chopsticks pulled into a narrow V, still joined at the top, with a small jag where they part */
+export const IconSplit = () => (
+  <svg {...S}>
+    <path d="M10 3.5h4" />
+    <path d="M10.2 3.5v6.2L7.6 20.5M13.8 3.5v6.2l2.6 10.8" />
+    <path d="M10.2 9.7l1.1 1.3.7-1 .7 1 1.1-1.3" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -315,4 +324,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   hop: IconHop,
   fog: IconFog,
   fan: IconFan,
+  split: IconSplit,
 }

@@ -9,12 +9,12 @@ export const LOCALES = ['en', 'zh-CN', 'es', 'fr', 'ja'] as const
 
 export type Locale = (typeof LOCALES)[number]
 /** The live toys: listed in the More menu (their names for it are in names.ts). */
-export type LiveId = 'charge' | 'void' | 'smash' | 'pop' | 'knock' | 'purr' | 'squish' | 'scratch' | 'peel' | 'twirl' | 'yoink' | 'silk' | 'crunch' | 'pour' | 'scoop' | 'boom' | 'zip' | 'stamp' | 'chop' | 'skip' | 'pan' | 'roll' | 'clack' | 'snip' | 'stack' | 'blow' | 'sweep' | 'hop' | 'fog' | 'fan'
+export type LiveId = 'charge' | 'void' | 'smash' | 'pop' | 'knock' | 'purr' | 'squish' | 'scratch' | 'peel' | 'twirl' | 'yoink' | 'silk' | 'crunch' | 'pour' | 'scoop' | 'boom' | 'zip' | 'stamp' | 'chop' | 'skip' | 'pan' | 'roll' | 'clack' | 'snip' | 'stack' | 'blow' | 'sweep' | 'hop' | 'fog' | 'fan' | 'split'
 /** Every toy id. Each toy keeps its own name (name_<id>, five languages) in its strings.ts; at launch it joins
  *  LiveId and names.ts, the More menu, and Icons TOY_ICONS. Batch 5 (2026-12): clack and snip live. Batch 6 (2026-12):
  *  stack, blow (cart.integ.life) and sweep live. Batch 7 (2026-12): hop, fog and fan live.
- *  Batch 8 (2026-12): thread, split, knot (building; not live yet). */
-export type ToyId = LiveId | 'thread' | 'split' | 'knot'
+ *  Batch 8 (2026-12): thread, split, knot (building); split live. */
+export type ToyId = LiveId | 'thread' | 'knot'
 /** A toy's host: the subdomain is the id, except blow, which lives at cart.integ.life (lead, 2026-12-02). */
 export const toyHost = (toy: ToyId) => `${toy === 'blow' ? 'cart' : toy}.integ.life`
 
