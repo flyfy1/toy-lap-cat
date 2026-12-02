@@ -180,4 +180,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   scoop: IconScoop,
   boom: IconBoom,
   zip: IconZip,
+  stamp: IconStamp,
 }
