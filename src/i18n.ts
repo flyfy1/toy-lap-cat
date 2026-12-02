@@ -12,7 +12,7 @@ export type Locale = (typeof LOCALES)[number]
 export type LiveId = 'charge' | 'void' | 'smash' | 'pop' | 'knock' | 'purr' | 'squish' | 'scratch' | 'peel' | 'twirl' | 'yoink' | 'silk' | 'crunch' | 'pour' | 'scoop' | 'boom' | 'zip' | 'stamp' | 'chop'
 /** Every toy id. Each toy keeps its own name (name_<id>, five languages) in its strings.ts; at launch it joins
  *  LiveId and names.ts, the More menu, and Icons TOY_ICONS. */
-export type ToyId = LiveId
+export type ToyId = LiveId | 'skip' | 'roll' | 'pan'
 
 const en = {
   share: "Share",

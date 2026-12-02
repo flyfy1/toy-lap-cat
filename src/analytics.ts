@@ -30,6 +30,9 @@ const TITLES: Record<ToyId, string> = {
   boom: 'Light the Fuse',
   chop: 'Knife Skills',
   scoop: 'The Middle Scoop',
+  skip: 'Skipping Stones',
+  roll: 'Roll It Out',
+  pan: 'Worry Walnuts',
 }
 
 type W = Window & { dataLayer?: unknown[] }
@@ -89,6 +92,9 @@ export type ActKind =
   | 'strike' | 'fuse' | 'string' | 'dud' | 'hush' // boom
   | 'chop' | 'veg' | 'garlic' // chop
   | 'scoop' | 'thump' | 'melon' // scoop
+  | 'fling' | 'rings' | 'far' // skip
+  | 'roll' | 'wrap' | 'flour' // roll
+  | 'lap' | 'bump' | 'crack' // pan
 
 let eng: ((kind: string) => void) | null = null
 const queued: string[] = []

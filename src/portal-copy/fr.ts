@@ -29,5 +29,11 @@ export default {
   'chop-onion': ['Ça pique les yeux. Allez prendre l’air à la fenêtre.', 'Prendre l’air', 'Pour qui a coupé l’oignon : la brise est ici.'],
   'scoop-rind': ['Joli coup de main. Il y a un objet fait pour ça.', 'Frapper', 'Pas besoin de choisir ici. Tout est mûr.'],
   'scoop-seed': ['Ce pépin a filé. Ce qui se perd va au même endroit.', 'Le chercher', 'Votre pépin est ici. Votre autre chaussette aussi.'],
+  'skip-plop': ['Celle-là a touché un poisson. Il est furieux.', 'Le voir', 'C’est lui. Il était déjà en colère avant.'],
+  'skip-pile': ['Un caillou a d’autres usages.', 'Casser', 'Un caillou du lac. Cette fois, pas de ricochet.', 'À L’EAU'],
+  'roll-bowl': ['La pâte est prête, pas la farce. Il faut hacher.', 'Hacher', 'La farce, c’est pour toi. Entraîne-toi sur un concombre.'],
+  'roll-ball': ['Cette boule veut être pressée. Pas ici.', 'Presser', 'Une cousine de la pâte. On ne l’étale pas, on la presse.'],
+  'pan-dish': ['Ce son me dit quelque chose. Il y a un objet pour ça.', 'Frapper', 'Les noix, puis le poisson de bois. Belle matinée.'],
+  'pan-crack': ['Pas ces deux-là. À côté, il y en a un à écraser.', 'Écraser', 'Celui-ci, écrase-le. Personne ne le collectionne.'],
   'scratch-prize_glass':['', 'Casser', 'La vitre gagnée. Ni reprise ni échange.'],
 } satisfies Copy

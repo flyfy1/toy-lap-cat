@@ -30,4 +30,10 @@ export default {
   'chop-onion': ['Eyes stinging. Go and stand by a window.', 'Get some air', 'For the one who cut the onion: the breeze is here.'],
   'scoop-rind': ['Nice knocking. There is a thing made for it.', 'Knock', 'No need to choose here. Every one is ripe.'],
   'scoop-seed': ['That seed got away. Lost things go one place.', 'Find it', 'Your seed is in here. So is your other sock.'],
+  'skip-plop': ['That one hit a fish. It is furious.', 'See it', 'This is the fish. It was angry before you.'],
+  'skip-pile': ['A stone has other uses.', 'Smash', 'A stone from the lake. No skipping this time.', 'SKIPPED'],
+  'roll-bowl': ['Wrappers, but no filling. Someone must chop.', 'Chop', 'The filling is on you. Warm up on a cucumber.'],
+  'roll-ball': ['This lump wants squeezing. Wrong counter.', 'Squeeze', 'A cousin of the dough. No rolling, only squeezing.'],
+  'pan-dish': ['Familiar sound. There is a thing made for it.', 'Knock', 'Walnuts, then the wooden fish. A full morning.'],
+  'pan-crack': ['Not these two. Next door has one to crush.', 'Crush', 'Crush this one freely. Nobody collects it.'],
 } satisfies Copy

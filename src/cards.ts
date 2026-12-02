@@ -2,7 +2,7 @@
 // A document: title, two to four rows, a verdict, one line of small print, the call line by the QR.
 // knock 功德结算单, smash 事故认定书, squish 谅解书, scratch 兑奖凭证 / 中奖凭证, charge 血压测量单, pop 快递签收单,
 // void 失物招领, peel 撕膜证明, purr (its own receipt), stamp 批阅日报, zip 保暖验收单, pour 倒酒技术鉴定书, boom 违规燃放告知单,
-// chop 刀工鉴定书, scoop 吃瓜记录, and the default document a toy falls back to before it has data.
+// chop 刀工鉴定书, scoop 吃瓜记录, skip 水漂记录, roll 饺子皮鉴定, pan 包浆鉴定书, and the default document a toy falls back to before it has data.
 import { locale, tx, type Locale, type ToyId } from './i18n'
 import { MINE, bunQuery, canon, catQuery, encodeWords, hopOut, landing, live, stats, store, type Method, type Peak } from './share'
 
@@ -1442,6 +1442,207 @@ export function scoopGift(): 0 | 1 | null {
   return v === '1' ? 1 : v === '0' ? 0 : null
 }
 
+// batch 4 (2026-12, specs /tmp/agent-tasks/toys-batch4/new-1..3.md section 9): skip, roll, pan
+
+/** skip: 水漂记录 / Skip Log. data {n best skips, s label id 1–12 (0 custom), t throws, f far-shore throws};
+ *  the best throw's label text is in stats.last, the player's own labels in stats.words. */
+const SKIP = {
+  en: {
+    title: 'Skip Log',
+    stone: 'Stone', skips: ['Skips', '{n}'], thrown: ['Thrown', '{t}'], rival: ['Rival', '{n}'],
+    v: ['Could not even skip it', 'Skipped, but only just', 'Skipped more often than attended'], far: 'Skipped clean across the lake',
+    small: 'This log is not valid for a refund.',
+    done: 'I skipped “{label}” {n} times. Your turn:',
+    invite: 'A lake, and a pile of things to skip:',
+    back: 'Skip one back',
+  },
+  'zh-CN': {
+    title: '水漂记录',
+    stone: '石头', skips: ['水漂', '{n} 个'], thrown: ['扔了', '{t} 块'], rival: ['对手', '{n} 个'],
+    v: ['听了个响', '钱没白花，漂了几下', '漂的次数比用的次数多'], far: '对岸都收到了',
+    small: '本记录不能用于报销。',
+    done: '我把「{label}」打了 {n} 个水漂。你那笔呢：',
+    invite: '这儿有个湖，专门用来打水漂：',
+    back: '把成绩漂回去',
+  },
+  es: {
+    title: 'Registro de rebotes',
+    stone: 'Piedra', skips: ['Rebotes', '{n}'], thrown: ['Lanzadas', '{t}'], rival: ['Rival', '{n}'],
+    v: ['Ni un rebote', 'Rebotó, pero por poco', 'Rebotó más veces de las que se usó'], far: 'Cruzó el lago entero',
+    small: 'Este registro no da derecho a reembolso.',
+    done: 'He hecho rebotar «{label}» {n} veces. Te toca:',
+    invite: 'Un lago y un montón de cosas para tirar al agua:',
+    back: 'Devuélvele un rebote',
+  },
+  fr: {
+    title: 'Relevé de ricochets',
+    stone: 'Caillou', skips: ['Ricochets', '{n}'], thrown: ['Lancés', '{t}'], rival: ['Adversaire', '{n}'],
+    v: ['Pas un seul ricochet', 'Des ricochets, mais de justesse', 'Plus de ricochets que de séances'], far: 'Jusqu’à l’autre rive',
+    small: 'Ce relevé ne donne droit à aucun remboursement.',
+    done: 'J’ai fait ricocher « {label} » {n} fois. À vous :',
+    invite: 'Un lac, et une pile de choses à faire ricocher :',
+    back: 'Renvoyer un ricochet',
+  },
+  ja: {
+    title: '水切り記録',
+    stone: '石', skips: ['水切り', '{n} 回'], thrown: ['投げた', '{t} 個'], rival: ['相手', '{n} 回'],
+    v: ['音がしただけ', '無駄ではなかった。少しは跳ねた', '使った回数より跳ねた回数が多い'], far: '向こう岸まで届いた',
+    small: 'この記録は返金には使えません。',
+    done: '「{label}」を {n} 回跳ねさせた。あなたの番：',
+    invite: '湖がひとつ。水に流したいものを投げに：',
+    back: '水切りを送り返す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** skip's challenge link: ?j=<label id, 2 digits><skips, 2 digits>, e.g. ?j=0112; a custom label (id 0) also rides as ?w= */
+export function skipQuery(label: number, n: number, custom?: string): string {
+  const two = (x: number) => String(Math.max(0, Math.min(99, Math.round(x)))).padStart(2, '0')
+  const id = label >= 1 && label <= 99 ? label : 0
+  return `?${id === 0 && custom ? `w=${encodeWords([custom])}&` : ''}j=${two(id)}${two(n)}`
+}
+/** skip: a challenge link's label id (0: custom, its text is the ?w= word) and the sender's skips, when this visit is a
+ *  recipient's; anything not ^\d{4}$ is ignored. Reads ?j= itself: with a custom label the landing kind is 'words'. */
+export function skipRival(): { label: number; n: number } | null {
+  if (!landing.recipient) return null
+  const m = /^(\d{2})(\d{2})$/.exec(new URLSearchParams(location.search).get('j') || '')
+  return m ? { label: Number(m[1]), n: Number(m[2]) } : null
+}
+
+/** roll's wrapper classes, in the order data `sh` numbers them (1-based); GA `shape` uses the same ids */
+export const ROLL_SHAPES = ['torn', 'round', 'tongue', 'insole', 'map', 'egg', 'tri', 'square'] as const
+/** roll: 饺子皮鉴定 / Wrapper Inspection. data {n wrappers, r roundness 0–100, sh class 1–8 (ROLL_SHAPES), st strokes};
+ *  the outline code (rollCode) is in stats.last. `mum`: Mum's line per class, in ROLL_SHAPES order (the verdict). */
+const ROLL = {
+  en: {
+    title: 'Wrapper Inspection',
+    round: ['Roundness', '{r}%'], strokes: ['Strokes', '{st}'], today: ['Today', 'wrapper {n}'], rival: ['Rival', '{r}%'],
+    mum: ['Torn. The filling will escape.', 'Round. Like the machine-made ones.', 'You are making noodles now.', 'That is an insole.', 'It looks like a map. Of nowhere I know.', 'A bit oval. It will hold.', 'A triangle. Is this a samosa?', 'Square. That is a wonton wrapper.'],
+    small: 'Inspector: Mum. No appeals.',
+    done: 'I rolled a dumpling wrapper, {r}% round. Mum says: {verdict} Your turn:',
+    invite: 'Dough and a rolling pin. The filling is your problem:',
+    back: 'Send one back',
+  },
+  'zh-CN': {
+    title: '饺子皮鉴定',
+    round: ['圆度', '{r}%'], strokes: ['擀了', '{st} 下'], today: ['今日', '第 {n} 张'], rival: ['对手', '{r}%'],
+    mum: ['破了。馅会跑。', '圆的。跟机器压的一样。', '你这是擀面条。', '这是鞋垫。', '像张地图。看不出是哪个省。', '有点椭。能包。', '三角的。包粽子吗？', '方的。那是馄饨皮。'],
+    small: '鉴定人：我妈。不接受申诉。',
+    done: '我擀了张饺子皮，圆度 {r}%。我妈说：{verdict} 你来一张：',
+    invite: '这儿有面、有擀面杖。馅你自己想办法：',
+    back: '回敬一张',
+  },
+  es: {
+    title: 'Inspección de obleas',
+    round: ['Redondez', '{r} %'], strokes: ['Pasadas', '{st}'], today: ['Hoy', 'oblea n.º {n}'], rival: ['Rival', '{r} %'],
+    mum: ['Rota. El relleno se va a escapar.', 'Redonda. Como las de máquina.', 'Esto ya son fideos.', 'Eso es una plantilla de zapato.', 'Parece un mapa. De ningún sitio que yo conozca.', 'Un poco ovalada. Aguantará.', 'Un triángulo. ¿Vas a hacer samosas?', 'Cuadrada. Eso es para wonton.'],
+    small: 'Inspectora: mamá. Sin apelación.',
+    done: 'He estirado una oblea de empanadilla, {r} % redonda. Mamá dice: {verdict} Te toca:',
+    invite: 'Masa y un rodillo. El relleno es cosa tuya:',
+    back: 'Devuélvele una',
+  },
+  fr: {
+    title: 'Contrôle de la pâte',
+    round: ['Rondeur', '{r} %'], strokes: ['Passages', '{st}'], today: ['Aujourd’hui', 'pâte n° {n}'], rival: ['Adversaire', '{r} %'],
+    mum: ['Déchirée. La farce va s’échapper.', 'Ronde. Comme celles de la machine.', 'Là, tu fais des nouilles.', 'C’est une semelle.', 'On dirait une carte. D’un pays que je ne connais pas.', 'Un peu ovale. Ça tiendra.', 'Un triangle. Tu fais des samoussas ?', 'Carrée. Ça, c’est pour des wontons.'],
+    small: 'Inspectrice : maman. Aucun recours.',
+    done: 'J’ai étalé une pâte à raviolis, ronde à {r} %. Maman dit : {verdict} À vous :',
+    invite: 'De la pâte et un rouleau. La farce, c’est votre affaire :',
+    back: 'Renvoyer une pâte',
+  },
+  ja: {
+    title: '餃子の皮鑑定書',
+    round: ['まんまる度', '{r}%'], strokes: ['のばした', '{st} 回'], today: ['今日', '{n} 枚目'], rival: ['相手', '{r}%'],
+    mum: ['破れた。具が出ちゃう。', 'まんまる。機械で作ったみたい。', 'これはもう麺だね。', 'これは靴の中敷き。', '地図みたい。どこの県だか。', 'ちょっと楕円。包めるよ。', '三角。ちまきでも作るの？', '四角。それはワンタンの皮。'],
+    small: '鑑定人：母。異議は受け付けません。',
+    done: '餃子の皮をのばした。まんまる度 {r}%。母いわく：{verdict} 次はあなた：',
+    invite: '生地とめん棒があります。具は自分でどうにかして：',
+    back: '一枚送り返す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+const ROLL_CODE = /^[4-9a-z]{16}\d{2}$/
+/** roll's outline code (18 characters, the toy writes it to stats.last): 16 radii in mm at 16 even angles from angle 0,
+ *  each round(r / 2.3) clamped to 4–35 as one base-36 digit, then the sender's roundness, 00–99 */
+export const rollCode = (radii: number[], round: number) =>
+  radii.slice(0, 16).map((r) => Math.max(4, Math.min(35, Math.round(r / 2.3))).toString(36)).join('') +
+  String(Math.max(0, Math.min(99, Math.round(round)))).padStart(2, '0')
+/** roll's gift link: ?o=<rollCode> */
+export const rollQuery = (code: string) => (ROLL_CODE.test(code) ? `?o=${code}` : '')
+/** roll: the wrapper a recipient's board arrives with (16 radii in mm, the sender's roundness); anything not ^[4-9a-z]{16}\d{2}$ is ignored */
+export function rollGift(): { radii: number[]; r: number } | null {
+  if (!landing.recipient) return null
+  const o = new URLSearchParams(location.search).get('o') || ''
+  if (!ROLL_CODE.test(o)) return null
+  return { radii: [...o.slice(0, 16)].map((c) => parseInt(c, 36) * 2.3), r: Number(o.slice(16)) }
+}
+
+/** pan's finishes, in the order data `g` numbers them (0–3) */
+export const PAN_STAGES = ['raw', 'coloured', 'glazed', 'jade'] as const
+/** pan: 包浆鉴定书 / Patina Certificate. data {d whole days (laps), g stage 0–3, c chips, r real days since the first visit}.
+ *  `yd` / `dd`: the age with and without whole years (365 laps to a year). */
+const PAN = {
+  en: {
+    title: 'Patina Certificate',
+    age: 'Polished', yd: '{y} yr {d} d', dd: '{d} d', finish: 'Finish', stages: ['Raw', 'Coloured', 'Glazed', 'Jade'], lc: ['raw', 'coloured', 'glazed', 'jade'], chips: ['Chips', '{c}'],
+    v: ['Bought this morning', 'Getting somewhere', 'The old men in the park would nod', 'An heirloom'],
+    small: 'Real time together: {r} days. Not a valuation.',
+    done: 'My walnuts are {age} in and {finish}. Yours are still raw:',
+    invite: 'A pair of walnuts. One lap counts as a day:',
+    back: 'Send your years back',
+  },
+  'zh-CN': {
+    title: '包浆鉴定书',
+    age: '盘龄', yd: '{y} 年 {d} 天', dd: '{d} 天', finish: '成色', stages: ['白茬', '上色', '挂瓷', '玉化'], lc: ['白茬', '上色了', '挂瓷了', '玉化了'], chips: ['磕碰', '{c} 处'],
+    v: ['刚买的，别装', '有点意思了', '公园大爷看了都点头', '传家'],
+    small: '实际相识 {r} 天。本证书不代表市场价。',
+    done: '我这对核桃盘了 {age}，{finish}。你那对还是白茬：',
+    invite: '这儿有对核桃，盘一圈算一天：',
+    back: '把盘龄甩回去',
+  },
+  es: {
+    title: 'Certificado de pátina',
+    age: 'Pulidas', yd: '{y} a {d} d', dd: '{d} d', finish: 'Acabado', stages: ['Crudas', 'Con color', 'Vidriadas', 'Jade'], lc: ['crudas', 'con color', 'vidriadas', 'como jade'], chips: ['Golpes', '{c}'],
+    v: ['Compradas esta mañana', 'Van tomando forma', 'Los abuelos del parque asentirían', 'Una herencia'],
+    small: 'Tiempo juntos: {r} días. No es una tasación.',
+    done: 'Mis nueces llevan {age} y están {finish}. Las tuyas siguen crudas:',
+    invite: 'Un par de nueces. Cada vuelta cuenta como un día:',
+    back: 'Devuélvele tus años',
+  },
+  fr: {
+    title: 'Certificat de patine',
+    age: 'Polies', yd: '{y} an(s) {d} j', dd: '{d} j', finish: 'Finition', stages: ['Brutes', 'Colorées', 'Glacées', 'Jade'], lc: ['brutes', 'colorées', 'glacées', 'comme du jade'], chips: ['Éclats', '{c}'],
+    v: ['Achetées ce matin', 'Ça vient', 'Les anciens du parc approuveraient', 'Un héritage'],
+    small: 'Temps passé ensemble : {r} jours. Ceci n’est pas une estimation.',
+    done: 'Mes noix en sont à {age}, {finish}. Les vôtres sont encore brutes :',
+    invite: 'Une paire de noix. Un tour compte pour un jour :',
+    back: 'Renvoyer vos années',
+  },
+  ja: {
+    title: 'くるみ鑑定書',
+    age: '回した日数', yd: '{y} 年 {d} 日', dd: '{d} 日', finish: '仕上がり', stages: ['白木', '色づき', '艶', '翡翠'], lc: ['白木', '色づいた', '艶が出た', '翡翠のよう'], chips: ['傷', '{c} か所'],
+    v: ['今朝買ったでしょ', 'いい感じになってきた', '公園のおじいさんもうなずく', '家宝'],
+    small: '実際の付き合い：{r} 日。市場価値の鑑定ではありません。',
+    done: 'うちのくるみは {age}、{finish}。あなたのはまだ白木：',
+    invite: 'くるみがひと組。一周で一日：',
+    back: '年数を送り返す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+/** pan's age in this locale's words ("1 yr 37 d", or "37 d" under a year) */
+const panAge = (days: number) => {
+  const T = PAN[locale]
+  const d = Math.max(0, Math.floor(days))
+  return d >= 365 ? fill(T.yd, { y: Math.floor(d / 365), d: d % 365 }) : fill(T.dd, { d })
+}
+
+/** pan's link: ?y=<whole days, 1–5 digits> */
+export const panQuery = (days: number) => `?y=${Math.max(0, Math.min(99999, Math.floor(days)))}`
+/** pan: the sender's whole days (?y=), when this visit is a recipient's; anything not ^\d{1,5}$ is ignored */
+export function panRival(): number | null {
+  if (!landing.recipient) return null
+  const m = /^\d{1,5}$/.exec(new URLSearchParams(location.search).get('y') || '')
+  return m ? Number(m[0]) : null
+}
+
 // ---------- looks (the toy's own surface and paper) ----------
 
 const DARK: Look = { surface: ['#1b1b22', '#0c0c12'], grain: 'rgba(255,255,255,0.025)', paper: '#F7F4EC', ink: '#22201C', faint: 'rgba(34,32,28,0.5)', accent: '#22201C', accent2: 'rgba(34,32,28,0.35)' }
@@ -1464,6 +1665,9 @@ const LOOKS: Partial<Record<ToyId, Look>> = {
   boom: { surface: ['#2A2F3D', '#1B2233'], grain: 'rgba(255,255,255,0.04)', paper: '#FFFDF8', ink: '#1E1A18', faint: 'rgba(30,26,24,0.5)', accent: '#C8201C', accent2: 'rgba(200,32,28,0.35)' },
   chop: { surface: ['#E4C28E', '#C99B5E'], grain: 'rgba(80,50,20,0.06)', paper: '#FFFDF6', ink: '#2E2418', faint: 'rgba(46,36,24,0.5)', accent: '#2F6B2B', accent2: 'rgba(47,107,43,0.35)' },
   scoop: { surface: ['#E3D3A6', '#CDBA86'], grain: 'rgba(90,70,20,0.06)', paper: '#FFFDF7', ink: '#3A1418', faint: 'rgba(58,20,24,0.5)', accent: '#D21F36', accent2: 'rgba(31,91,46,0.4)' },
+  skip: { surface: ['#2B3A67', '#141B34'], grain: 'rgba(255,255,255,0.03)', paper: '#F7F4EC', ink: '#1B2233', faint: 'rgba(27,34,51,0.5)', accent: '#D9772B', accent2: 'rgba(217,119,43,0.35)' },
+  roll: { surface: ['#D6AC6E', '#B98A4C'], grain: 'rgba(255,255,255,0.07)', paper: '#FFFDF6', ink: '#3A2A18', faint: 'rgba(58,42,24,0.5)', accent: '#B3261E', accent2: 'rgba(58,42,24,0.3)' },
+  pan: { surface: ['#8E9092', '#6E7073'], grain: 'rgba(255,255,255,0.05)', paper: '#FBF3E2', ink: '#3A1A0C', faint: 'rgba(58,26,12,0.5)', accent: '#8E3A1E', accent2: '#C9A24A' },
 }
 const look = (toy: ToyId) => LOOKS[toy] ?? LOOKS.purr!
 
@@ -1498,6 +1702,13 @@ export function shareUrl(toy: ToyId, method?: Method): string {
   // chop: the vegetable and the sender's slices, as a challenge; scoop: whether the middle was left
   else if (toy === 'chop' && store.done && store.peak?.data.veg && store.peak.data.n) q = chopQuery(store.peak.data.veg, store.peak.data.n)
   else if (toy === 'scoop' && store.done && store.peak && store.peak.data.m !== undefined) q = scoopQuery(store.peak.data.m)
+  // skip: the label and the sender's skips as ?j= (a custom label also rides as ?w=, with &j=); before a peak, the
+  // player's own labels as ?w= alone. skip is not in the shared ?w= branch above, so it never takes that one.
+  else if (toy === 'skip' && store.done && store.peak?.data.n) q = skipQuery(store.peak.data.s ?? 0, store.peak.data.n, store.peak.data.s ? undefined : stats.last)
+  else if (toy === 'skip' && stats.words?.length) q = `?w=${encodeWords(stats.words)}`
+  // roll: the wrapper's outline and roundness (stats.last, 18 characters); pan: the sender's whole days
+  else if (toy === 'roll' && store.done && stats.last) q = rollQuery(stats.last)
+  else if (toy === 'pan' && store.done && store.peak?.data.d) q = panQuery(store.peak.data.d)
   const base = `https://${toy}.integ.life/${q && GIFT_PAGE.includes(toy) ? 'g/' : ''}`
   if (method) q += `${q ? '&' : '?'}r=${method}${hopOut()}`
   return base + q
@@ -1609,6 +1820,21 @@ export function shareText(toy: ToyId): string {
       const p = store.peak?.data
       return store.done && p?.n ? fill(p.m ? T.done1 : T.done0, { n: p.n }) : T.invite
     }
+    case 'skip': {
+      const T = SKIP[locale]
+      const p = store.peak?.data
+      return store.done && p?.n && stats.last ? fill(T.done, { label: stats.last, n: p.n }) : T.invite
+    }
+    case 'roll': {
+      const T = ROLL[locale]
+      const p = store.peak?.data
+      return store.done && p?.n ? fill(T.done, { r: p.r ?? 0, verdict: rollVerdict(p) }) : T.invite
+    }
+    case 'pan': {
+      const T = PAN[locale]
+      const p = store.peak?.data
+      return store.done && p?.d ? fill(T.done, { age: panAge(p.d), finish: T.lc[panStage(p)] }) : T.invite
+    }
     default:
       return (n && tx(`share_${toy}_stat`, { n })) || tx(`share_${toy}`)
   }
@@ -1623,6 +1849,9 @@ export function primaryLabel(toy: ToyId) {
   if (toy === 'yoink' && store.done && yoinkRival()) return YOINK[locale].back
   if (toy === 'chop' && store.done && chopRival()) return CHOP[locale].back
   if (toy === 'scoop' && store.done && scoopGift() !== null) return SCOOP[locale].back
+  if (toy === 'skip' && store.done && skipRival()) return SKIP[locale].back
+  if (toy === 'roll' && store.done && rollGift()) return ROLL[locale].back
+  if (toy === 'pan' && store.done && panRival() !== null) return PAN[locale].back
   return toy === 'purr' ? PURR[locale].reply : S.reply
 }
 
@@ -1916,6 +2145,52 @@ function scoopDoc(p: Record<string, number>): Doc {
   return { look: look('scoop'), title: T.title, rows, focus: 0.47, verdict: p.m ? T.v1 : T.v0, small: T.small, call: S.call, host: 'scoop.integ.life' }
 }
 
+// batch 4: as batch 3, each falls back to defaultDoc while the toy has no data yet
+
+function skipDoc(p: Record<string, number>): Doc {
+  const T = SKIP[locale]
+  const n = p.n ?? 0
+  const rows: [string, string][] = []
+  if (stats.last) rows.push([T.stone, quote(stats.last)])
+  rows.push([T.skips[0], fill(T.skips[1], { n })])
+  if (p.t) rows.push([T.thrown[0], fill(T.thrown[1], { t: p.t })])
+  const rv = skipRival()
+  if (rv && store.done) rows.push([T.rival[0], fill(T.rival[1], { n: rv.n })])
+  const verdict = (p.f ?? 0) >= 1 ? T.far : T.v[n <= 2 ? 0 : n <= 7 ? 1 : 2]
+  return { look: look('skip'), title: T.title, rows, focus: 0.5, verdict: inQuotes(verdict), small: T.small, call: S.call, host: 'skip.integ.life' }
+}
+
+/** Mum's line for a roll result (no quotes), by class 1–8 (ROLL_SHAPES); an unknown class reads as `map` */
+function rollVerdict(p: Record<string, number>): string {
+  const T = ROLL[locale]
+  return T.mum[p.sh && p.sh >= 1 && p.sh <= ROLL_SHAPES.length ? p.sh - 1 : 4]
+}
+
+function rollDoc(p: Record<string, number>): Doc {
+  const T = ROLL[locale]
+  const rows: [string, string][] = []
+  if (p.r !== undefined) rows.push([T.round[0], fill(T.round[1], { r: p.r })])
+  if (p.st) rows.push([T.strokes[0], fill(T.strokes[1], { st: p.st })])
+  if (p.n) rows.push([T.today[0], fill(T.today[1], { n: p.n })])
+  const g = rollGift()
+  if (g && store.done) rows.push([T.rival[0], fill(T.rival[1], { r: g.r })])
+  return { look: look('roll'), title: T.title, rows, focus: 0.5, verdict: inQuotes(rollVerdict(p)), small: T.small, call: S.call, host: 'roll.integ.life' }
+}
+
+/** pan's finish 0–3 (data `g`), clamped */
+const panStage = (p: Record<string, number>) => Math.max(0, Math.min(PAN_STAGES.length - 1, Math.floor(p.g ?? 0)))
+
+function panDoc(p: Record<string, number>): Doc {
+  const T = PAN[locale]
+  const g = panStage(p)
+  const rows: [string, string][] = [
+    [T.age, panAge(p.d ?? 0)],
+    [T.finish, T.stages[g]],
+    [T.chips[0], fill(T.chips[1], { c: p.c ?? 0 })],
+  ]
+  return { look: look('pan'), title: T.title, rows, focus: 0.52, verdict: inQuotes(T.v[g]), small: fill(T.small, { r: Math.max(0, Math.floor(p.r ?? 0)) }), call: S.call, host: 'pan.integ.life' }
+}
+
 /** Every toy without its own document yet: its name and its current share line. */
 function defaultDoc(toy: ToyId): Doc {
   const line = strip(shareText(toy)).replace(/\s*[:：]\s*$/, '')
@@ -1942,6 +2217,9 @@ export function buildDoc(toy: ToyId, peak: Peak | null): Doc {
     if (toy === 'boom' && p.n) return boomDoc(p)
     if (toy === 'chop' && p.n) return chopDoc(p)
     if (toy === 'scoop' && p.n) return scoopDoc(p)
+    if (toy === 'skip' && p.n) return skipDoc(p)
+    if (toy === 'roll' && p.n) return rollDoc(p)
+    if (toy === 'pan' && p.d) return panDoc(p)
   }
   return (toy === 'scratch' && scratchDoc(p)) || defaultDoc(toy)
 }

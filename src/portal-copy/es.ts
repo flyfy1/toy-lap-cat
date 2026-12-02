@@ -29,5 +29,11 @@ export default {
   'chop-onion': ['Te pican los ojos. Asómate a una ventana.', 'Tomar el aire', 'Para quien cortó la cebolla: aquí corre la brisa.'],
   'scoop-rind': ['Qué bien golpeas. Hay algo hecho para eso.', 'Golpear', 'Aquí no hay que elegir. Todos están en su punto.'],
   'scoop-seed': ['Esa pepita se ha escapado. Lo perdido va a un sitio.', 'Buscarla', 'Tu pepita está aquí. Y tu otro calcetín también.'],
+  'skip-plop': ['Esa le ha dado a un pez. Está furioso.', 'Verlo', 'Es este pez. Ya estaba enfadado antes.'],
+  'skip-pile': ['Una piedra tiene otros usos.', 'Romper', 'Una piedra del lago. Esta vez no rebota.', 'AL AGUA'],
+  'roll-bowl': ['Hay masa, pero falta el relleno. Toca picar.', 'Picar', 'El relleno es cosa tuya. Practica con un pepino.'],
+  'roll-ball': ['Esta bolita quiere que la aprieten. Aquí no toca.', 'Apretar', 'Prima de la masa. No se estira: se aprieta.'],
+  'pan-dish': ['Ese sonido me suena. Hay algo hecho para eso.', 'Golpear', 'Primero las nueces, luego el pez de madera.'],
+  'pan-crack': ['Estas dos no. Al lado hay algo que sí se aplasta.', 'Aplastar', 'Esto sí se puede aplastar. Nadie lo colecciona.'],
   'scratch-prize_glass':['', 'Romper', 'El cristal que te tocó. No se devuelve.'],
 } satisfies Copy
