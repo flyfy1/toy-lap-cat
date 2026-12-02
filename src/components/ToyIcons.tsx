@@ -246,6 +246,16 @@ export const IconBlow = () => (
   </svg>
 )
 
+/** sweep: a sorghum broom seen from above (handle, binding, a fan of bristles) and the dust it has not got yet. */
+export const IconSweep = () => (
+  <svg {...S}>
+    <path d="M2.5 2.5 7.4 7.4" />
+    <path d="M6.2 9.4 9.4 6.2 19.6 10.2Q17.4 17.4 10.2 19.6Z" />
+    <path d="M8.6 11.4 12 18.2M11.4 8.6l6.8 3.4M10.2 10.2l5.6 5.6" />
+    <path d="M14.5 22h.01M18.5 20.5h.01M22 14.5h.01M20.5 18.5h.01" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -274,4 +284,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   snip: IconSnip,
   stack: IconStack,
   blow: IconBlow,
+  sweep: IconSweep,
 }

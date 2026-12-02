@@ -1865,7 +1865,7 @@ export function stackRival(): number | null {
 }
 
 /** sweep: 值日表 / Chore Chart. data {p pieces in the pan, u under the sofa, r rooms done, l pushes at the line}.
- *  `v_none` when nothing went under the sofa (u = 0). */
+ *  `v_none` and `done0` when nothing went under the sofa (u = 0). */
 const SWEEP = {
   en: {
     title: 'Chore Chart',
@@ -1873,6 +1873,7 @@ const SWEEP = {
     v: 'If you cannot see it, it is clean.', v_none: 'Nothing under the sofa. Suspicious.',
     small: 'Next on the rota: please check under the sofa.',
     done: 'I swept up {p} seed shells. Another {u} are under the sofa. They are yours now:',
+    done0: 'I swept up {p} seed shells. Under the sofa: clean. Suspicious. Your turn on the rota:',
     invite: 'A floor of seed shells, a broom, a dustpan:',
     back: 'Sweep them back',
   },
@@ -1882,6 +1883,7 @@ const SWEEP = {
     v: '看不见就是干净。', v_none: '沙发底下一片没有。不像真的。',
     small: '下一位值日生请查看沙发底下。',
     done: '我扫了 {p} 片瓜子壳，另有 {u} 片在沙发底下。现在归你：',
+    done0: '我扫了 {p} 片瓜子壳。沙发底下：干净。可疑。下一位值日生：',
     invite: '一地瓜子壳，一把笤帚，一个簸箕：',
     back: '扫回去',
   },
@@ -1891,6 +1893,7 @@ const SWEEP = {
     v: 'Si no se ve, está limpio.', v_none: 'Nada bajo el sofá. Sospechoso.',
     small: 'Siguiente turno: mira debajo del sofá.',
     done: 'He barrido {p} cáscaras de pipa. Hay otras {u} bajo el sofá. Ahora son tuyas:',
+    done0: 'He barrido {p} cáscaras de pipa. Bajo el sofá: limpio. Sospechoso. Te toca a ti:',
     invite: 'Un suelo de cáscaras de pipa, una escoba y un recogedor:',
     back: 'Barrérselas de vuelta',
   },
@@ -1900,6 +1903,7 @@ const SWEEP = {
     v: 'Ce qu’on ne voit pas est propre.', v_none: 'Rien sous le canapé. Suspect.',
     small: 'Prochain de corvée : regarder sous le canapé.',
     done: 'J’ai balayé {p} coques de graines. Il en reste {u} sous le canapé. Elles sont à vous :',
+    done0: 'J’ai balayé {p} coques de graines. Sous le canapé : propre. Suspect. À vous la corvée :',
     invite: 'Un sol couvert de coques de graines, un balai, une pelle :',
     back: 'Les renvoyer d’un coup de balai',
   },
@@ -1909,6 +1913,7 @@ const SWEEP = {
     v: '見えなければきれい。', v_none: 'ソファの下にひとつもない。あやしい。',
     small: '次の当番はソファの下を確認してください。',
     done: '種の殻を {p} 個掃いた。あと {u} 個はソファの下。もうあなたのもの：',
+    done0: '種の殻を {p} 個掃いた。ソファの下：きれい。あやしい。次の当番はあなた：',
     invite: '床一面の種の殻、ほうき、ちりとり：',
     back: '掃き返す',
   },
@@ -2223,7 +2228,8 @@ export function shareText(toy: ToyId): string {
     case 'sweep': {
       const T = SWEEP[locale]
       const p = store.peak?.data
-      return store.done && (p?.p || p?.u) ? fill(T.done, { p: p.p ?? 0, u: p.u ?? 0 }) : T.invite
+      // nothing under the sofa: its own line (not "another 0 are under the sofa")
+      return store.done && (p?.p || p?.u) ? fill(p.u ? T.done : T.done0, { p: p.p ?? 0, u: p.u ?? 0 }) : T.invite
     }
     case 'blow': {
       const T = BLOW[locale]
