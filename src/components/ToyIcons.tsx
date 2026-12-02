@@ -151,6 +151,16 @@ export const IconSilk = () => (
   </svg>
 )
 
+/** boom: a firecracker with its fuse lit. */
+export const IconBoom = () => (
+  <svg {...S}>
+    <rect x="6" y="10" width="7" height="11" rx="1.5" />
+    <path d="M6 13.5h7M6 18h7" />
+    <path d="M9.5 10c0-2.6 1.6-4.4 4.4-5" />
+    <path d="M18 2.6v1.8M18 7.6v1.8M14.6 6h1.8M19.6 6h1.8M15.7 3.7l.9.9M19.4 7.4l.9.9M20.3 3.7l-.9.9" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -168,4 +178,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   crunch: IconCrunch,
   pour: IconPour,
   scoop: IconScoop,
+  boom: IconBoom,
 }
