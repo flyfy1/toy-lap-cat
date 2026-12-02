@@ -1,9 +1,9 @@
 // The open More menu's text (shared file, copied into each repo unchanged): every live toy's name, How to play,
-// games.integ.life. Loads with the menu (MorePanel), so a new toy no longer adds to every toy's main bundle.
+// games.integ.life, lab.integ.life. Loads with the menu (MorePanel), so a new toy no longer adds to every toy's main bundle.
 // Each toy's own name, which it needs at boot (<title>, GA, og), is name_<id> in its own strings.ts.
 import type { LiveId, Locale } from './i18n'
 
-type Panel = Record<`name_${LiveId}`, string> & { about: string; more_games: string }
+type Panel = Record<`name_${LiveId}`, string> & { about: string; more_games: string; lab: string }
 
 const en: Panel = {
   name_charge: "Charge Burst",
@@ -20,6 +20,7 @@ const en: Panel = {
   name_silk: "Smooth as Silk",
   about: "How to play",
   more_games: "More games · games.integ.life →",
+  lab: "Lab: new experiments →",
 }
 
 const zhCN: Panel = {
@@ -37,6 +38,7 @@ const zhCN: Panel = {
   name_silk: "丝滑",
   about: "玩法说明",
   more_games: "更多游戏 · games.integ.life →",
+  lab: "实验室：新玩意儿 →",
 }
 
 const es: Panel = {
@@ -54,6 +56,7 @@ const es: Panel = {
   name_silk: "Pura Seda",
   about: "Cómo jugar",
   more_games: "Más juegos · games.integ.life →",
+  lab: "Lab: experimentos nuevos →",
 }
 
 const fr: Panel = {
@@ -71,6 +74,7 @@ const fr: Panel = {
   name_silk: "Tout en Soie",
   about: "Comment jouer",
   more_games: "Plus de jeux · games.integ.life →",
+  lab: "Labo : nouvelles expériences →",
 }
 
 const ja: Panel = {
@@ -88,6 +92,7 @@ const ja: Panel = {
   name_silk: "するするシルク",
   about: "遊び方",
   more_games: "その他のゲーム · games.integ.life →",
+  lab: "ラボ：新しい実験 →",
 }
 
 
