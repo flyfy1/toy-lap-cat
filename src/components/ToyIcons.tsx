@@ -236,6 +236,16 @@ export const IconStack = () => (
   </svg>
 )
 
+/** blow: a cartridge, contacts up, with three lines of breath rising off them. */
+export const IconBlow = () => (
+  <svg {...S}>
+    <path d="M5 12.5h14V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" />
+    <path d="M8.5 15.5h7v2.5h-7z" />
+    <path d="M6.5 12.5V10h11v2.5M9.5 10v2.5M12 10v2.5M14.5 10v2.5" />
+    <path d="M8.5 7q1.5-1.6 0-3.2M12 7q1.5-1.6 0-3.2M15.5 7q1.5-1.6 0-3.2" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -263,4 +273,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   clack: IconClack,
   snip: IconSnip,
   stack: IconStack,
+  blow: IconBlow,
 }
