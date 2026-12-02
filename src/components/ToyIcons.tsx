@@ -316,6 +316,16 @@ export const IconKick = () => (
   </svg>
 )
 
+/** sneak: a crescent moon over a low quilt mound, its edge lifted on the left with a small glow under it */
+export const IconSneak = () => (
+  <svg {...S}>
+    <path d="M18.2 3.2a3.6 3.6 0 1 0 2.9 5.4 2.8 2.8 0 1 1-2.9-5.4Z" />
+    <path d="M3 19.5c.3-4 2.4-6.6 5.4-6.6 3.4 0 6.9 2.3 12.6 6.6" />
+    <path d="M5.4 19.5c.3-2.2 1.2-3.6 2.4-3.6 1.2 0 2.2 1.4 2.6 3.6" />
+    <path d="M2.5 19.5h19" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -352,4 +362,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   thread: IconThread,
   knot: IconKnot,
   kick: IconKick,
+  sneak: IconSneak,
 }
