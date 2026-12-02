@@ -182,6 +182,16 @@ export const IconSkip = () => (
   </svg>
 )
 
+/** pan: two touching walnuts, each with its seam. */
+export const IconPan = () => (
+  <svg {...S}>
+    <circle cx="8.5" cy="9" r="5" />
+    <circle cx="15.5" cy="15" r="5" />
+    <path d="M4.8 12.4c1.6-3.6 4.2-6.2 7.6-6.9" />
+    <path d="M11.6 13.6c3.4.3 6.3 2.6 7.6 5.6" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -204,4 +214,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   stamp: IconStamp,
   chop: IconChop,
   skip: IconSkip,
+  pan: IconPan,
 }

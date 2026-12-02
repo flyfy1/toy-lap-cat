@@ -9,10 +9,10 @@ export const LOCALES = ['en', 'zh-CN', 'es', 'fr', 'ja'] as const
 
 export type Locale = (typeof LOCALES)[number]
 /** The live toys: listed in the More menu (their names for it are in names.ts). */
-export type LiveId = 'charge' | 'void' | 'smash' | 'pop' | 'knock' | 'purr' | 'squish' | 'scratch' | 'peel' | 'twirl' | 'yoink' | 'silk' | 'crunch' | 'pour' | 'scoop' | 'boom' | 'zip' | 'stamp' | 'chop' | 'skip'
+export type LiveId = 'charge' | 'void' | 'smash' | 'pop' | 'knock' | 'purr' | 'squish' | 'scratch' | 'peel' | 'twirl' | 'yoink' | 'silk' | 'crunch' | 'pour' | 'scoop' | 'boom' | 'zip' | 'stamp' | 'chop' | 'skip' | 'pan'
 /** Every toy id. Each toy keeps its own name (name_<id>, five languages) in its strings.ts; at launch it joins
  *  LiveId and names.ts, the More menu, and Icons TOY_ICONS. */
-export type ToyId = LiveId | 'roll' | 'pan'
+export type ToyId = LiveId | 'roll'
 
 const en = {
   share: "Share",
