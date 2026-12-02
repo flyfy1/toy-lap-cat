@@ -99,6 +99,15 @@ export const IconPour = () => (
   </svg>
 )
 
+/** scoop: a melon wedge, two seeds. */
+export const IconScoop = () => (
+  <svg {...S}>
+    <path d="M3 8a9 9 0 0 0 18 0z" />
+    <path d="M5.4 8a6.6 6.6 0 0 0 13.2 0" />
+    <path d="M10 11v.5M14 11v.5M12 13.5v.5" />
+  </svg>
+)
+
 /** stamp: a handle over a short bar. */
 export const IconStamp = () => (
   <svg {...S}>
@@ -158,4 +167,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   silk: IconSilk,
   crunch: IconCrunch,
   pour: IconPour,
+  scoop: IconScoop,
 }
