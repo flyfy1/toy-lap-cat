@@ -201,6 +201,18 @@ export const IconRoll = () => (
   </svg>
 )
 
+/** clack: a rail with five balls on strings, the last one swung out. */
+export const IconClack = () => (
+  <svg {...S}>
+    <path d="M3 4.5h18" />
+    <path d="M5.5 4.5v9M9.5 4.5v9M13.5 4.5v9M17 4.5l3 7.6" />
+    <circle cx="5.5" cy="15.5" r="2" />
+    <circle cx="9.5" cy="15.5" r="2" />
+    <circle cx="13.5" cy="15.5" r="2" />
+    <circle cx="20.6" cy="13.9" r="2" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -225,4 +237,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   skip: IconSkip,
   pan: IconPan,
   roll: IconRoll,
+  clack: IconClack,
 }

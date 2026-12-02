@@ -46,7 +46,7 @@ Yes. The purr is synthesised live in the browser with the Web Audio API and foll
 English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese). The language is picked automatically from your browser settings; any other language falls back to English.
 
 **Who made it?**
-Integ Life (integ.life). Lap Cat is one of 22 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts. More games are at games.integ.life.
+Integ Life (integ.life). Lap Cat is one of 23 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts, Pass It Down. More games are at games.integ.life.
 
 **Is any personal data collected?**
 No account and no personal data. At most, anonymous usage statistics (page views and play counts) are collected.
@@ -74,4 +74,5 @@ No account and no personal data. At most, anonymous usage statistics (page views
 - [Skipping Stones](https://skip.integ.life/): Skip stones across a lake at dusk. Skip the things you keep skipping.
 - [Roll It Out](https://roll.integ.life/): Roll out dumpling wrappers. Every stroke shapes the dough for good, and Mum names what you made.
 - [Worry Walnuts](https://pan.integ.life/): Circle your finger to roll a pair of collector's walnuts. One lap counts as a day; they darken for good.
+- [Pass It Down](https://clack.integ.life/): A Newton's cradle labelled with the org chart. Pull the boss; the middle does not move; only Me flies.
 - [Integ Games](https://games.integ.life/): more browser games
