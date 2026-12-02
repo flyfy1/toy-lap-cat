@@ -292,6 +292,14 @@ export const IconSplit = () => (
   </svg>
 )
 
+/** thread: an upright needle with its eye at the top, a thread coming in from the lower left and out through the eye */
+export const IconThread = () => (
+  <svg {...S}>
+    <path d="M15 21V8.5M13.6 8.5V4.6a1.4 1.4 0 0 1 2.8 0v3.9" />
+    <path d="M3 17.5c4.5-.2 7-6.4 10.6-9.6 1.3-1.1 3.6-.8 6 .6" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -325,4 +333,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   fog: IconFog,
   fan: IconFan,
   split: IconSplit,
+  thread: IconThread,
 }
