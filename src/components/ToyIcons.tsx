@@ -161,6 +161,17 @@ export const IconBoom = () => (
   </svg>
 )
 
+/** chop: a cleaver over a cucumber and two slices. */
+export const IconChop = () => (
+  <svg {...S}>
+    <path d="M8 3h11v8H8z" />
+    <path d="M8 6H4.5" />
+    <path d="M3 17h10.5" />
+    <path d="M3 14.5h10.5a1.5 1.25 0 0 1 0 2.5" />
+    <path d="M17 13.5v4M20 13.5v4" />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -181,4 +192,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   boom: IconBoom,
   zip: IconZip,
   stamp: IconStamp,
+  chop: IconChop,
 }
