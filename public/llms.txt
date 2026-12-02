@@ -46,7 +46,7 @@ Yes. The purr is synthesised live in the browser with the Web Audio API and foll
 English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese). The language is picked automatically from your browser settings; any other language falls back to English.
 
 **Who made it?**
-Integ Life (integ.life). Lap Cat is one of 29 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts, Snip and Unfold, Pass It Down, Unbothered, Sweep Up, Blow on It, Wind It Up, Fogged Up. More games are at games.integ.life.
+Integ Life (integ.life). Lap Cat is one of 30 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts, Snip and Unfold, Pass It Down, Unbothered, Sweep Up, Blow on It, Keep Cool, Wind It Up, Fogged Up. More games are at games.integ.life.
 
 **Is any personal data collected?**
 No account and no personal data. At most, anonymous usage statistics (page views and play counts) are collected.
@@ -79,6 +79,7 @@ No account and no personal data. At most, anonymous usage statistics (page views
 - [Unbothered](https://stack.integ.life/): Stack mandarins labelled with your week on a capybara's flat head. It does not react. Not even when they fall.
 - [Sweep Up](https://sweep.integ.life/): Grandma's floor after the relatives leave. Sweep the seed shells into the dustpan, except the line in front of it, which never goes in.
 - [Blow on It](https://cart.integ.life/): The cartridge will not start. Take it out, blow on the contacts, push it back in, switch on. It works. Nobody knows why.
+- [Keep Cool](https://fan.integ.life/): Relatives' questions land on the desk as paper tags. Spread the folding fan, wave them away, slap it shut.
 - [Wind It Up](https://hop.integ.life/): Wind a tin frog and let go. Three turns stops it on the chalk line down the school desk; more and your deskmate complains.
 - [Fogged Up](https://fog.integ.life/): Draw on a fogged bus window in the evening rush. The water runs down through your drawing, and the fog grows back.
 - [Integ Games](https://games.integ.life/): more browser games

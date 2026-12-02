@@ -274,6 +274,15 @@ export const IconFog = () => (
   </svg>
 )
 
+/** fan: a folding fan, five ribs and the leaf's arc, with a dot at the pivot */
+export const IconFan = () => (
+  <svg {...S}>
+    <path d="M12 18.5 2.8 13.6A10.5 10.5 0 0 1 21.2 13.6Z" />
+    <path d="M12 18.5 6.4 9.6M12 18.5V8M12 18.5l5.6-8.9" />
+    <path d="M12 18.5h.01" strokeWidth={3.2} />
+  </svg>
+)
+
 /** The More menu's glyphs, live toys only (the others export their glyph for their own use). */
 export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   charge: IconCharge,
@@ -305,4 +314,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   sweep: IconSweep,
   hop: IconHop,
   fog: IconFog,
+  fan: IconFan,
 }
