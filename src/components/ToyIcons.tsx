@@ -157,4 +157,5 @@ export const TOY_ICONS: Record<LiveId, () => JSX.Element> = {
   yoink: IconYoink,
   silk: IconSilk,
   crunch: IconCrunch,
+  pour: IconPour,
 }
