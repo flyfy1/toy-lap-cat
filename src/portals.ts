@@ -34,6 +34,19 @@ const LINKS: Link[] = [
   ['scratch', 'prize_pop', 'pop', 1, 'tag', '', '', 'up'],
   ['scratch', 'prize_squish', 'squish', 1, 'tag', '', '', 'up'],
   ['scratch', 'prize_glass', 'smash', 1, 'tag', '', '', 'up'],
+  // batch 3 (2026-12-02): sources at the left end of the site order, links out only; inert until the toy calls offer()
+  ['stamp', 'leave', 'silk', 1, 'tag', '#FBFAF5', '#2B2A28', 'left'],
+  ['stamp', 'cat', 'purr', 1, 'tag', '#FBFAF5', '#2B2A28', 'left'],
+  ['zip', 'pack', 'peel', 2, 'tag', '#F7F3EA', '#8A3A3A', 'up'],
+  ['zip', 'hair', 'purr', 2, 'say', '#FFF9F0', '#4A3A2C', 'up'],
+  ['pour', 'cap', 'scratch', 2, 'tag', '#F4EAD2', '#3A2618', 'up'],
+  ['pour', 'glass', 'smash', 1, 'tag', '#F4EAD2', '#7E150F', 'up'],
+  ['boom', 'dud', 'knock', 2, 'tag', '#FFF6E6', '#7E150F', 'up'],
+  ['boom', 'window', 'silk', 2, 'say', 'rgba(20,24,36,.9)', '#FFD79A', 'down'],
+  ['chop', 'slice', 'void', 1, 'tag', '#FFFBF0', '#2E2418', 'left'],
+  ['chop', 'onion', 'silk', 1, 'say', '#FFFBF0', '#2E2418', 'up'],
+  ['scoop', 'rind', 'knock', 3, 'tag', '#FFFDF2', '#1F5B2E', 'down'],
+  ['scoop', 'seed', 'void', 1, 'tag', '#FFFDF2', '#3A1418', 'up'],
 ]
 const find = (from: string, obj: string) => LINKS.find((l) => l[0] === from && l[1] === obj)
 

@@ -1,7 +1,8 @@
 // The documents as data, the share lines and the share-sheet copy (loaded on demand with the sheet).
 // A document: title, two to four rows, a verdict, one line of small print, the call line by the QR.
 // knock 功德结算单, smash 事故认定书, squish 谅解书, scratch 兑奖凭证 / 中奖凭证, charge 血压测量单, pop 快递签收单,
-// void 失物招领, peel 撕膜证明, purr (its own receipt), and the default document the unreleased toys fall back to.
+// void 失物招领, peel 撕膜证明, purr (its own receipt), stamp 批阅日报, zip 保暖验收单, pour 倒酒技术鉴定书, boom 违规燃放告知单,
+// chop 刀工鉴定书, scoop 吃瓜记录, and the default document a toy falls back to before it has data.
 import { locale, tx, type Locale, type ToyId } from './i18n'
 import { MINE, bunQuery, canon, catQuery, encodeWords, hopOut, landing, live, stats, store, type Method, type Peak } from './share'
 
@@ -1149,6 +1150,298 @@ const PURR = {
   },
 } satisfies Record<Locale, Record<string, string>>
 
+// ---------- batch 3 (2026-12-02): stamp, zip, pour (parked) and boom, chop, scoop (new) ----------
+
+/** stamp: 批阅日报 / Daily Approvals Report. data {n, s seen, o approved, x denied, v: the ?w= memo's verdict, STAMP_VERDICTS index}. */
+const STAMP = {
+  en: {
+    title: 'Daily Approvals Report', seal: 'SEEN',
+    seen: ['Seen', '{s}'], ok: ['Approved', '{o}'], no: ['Denied', '{x}'], effect: ['Actual effect', 'none'],
+    v_seen: '“All seen. None read.”', v_no: '“Mostly denied. Management material.”', v_ok: '“Approved everything. They will find out.”', v_tie: '“Some of each. It looks like you read them.”',
+    decision: 'Decision', req: 'Request', opinion: 'Management says',
+    op: ['', 'seen', 'approved', 'denied'],
+    dv: ['', '“Seen.”', '“Approved. Keep it quiet.”', '“Denied. No explanation.”'],
+  },
+  'zh-CN': {
+    title: '批阅日报', seal: '已阅',
+    seen: ['已阅', '{s} 份'], ok: ['同意', '{o} 份'], no: ['驳回', '{x} 份'], effect: ['实际效力', '无'],
+    v_seen: '「全部已阅。一份没看。」', v_no: '「驳回为主。很有领导风范。」', v_ok: '「来者不拒。大家很快就会知道。」', v_tie: '「有批有驳。看着像认真看过。」',
+    decision: '批复', req: '申请', opinion: '领导意见',
+    op: ['', '已阅', '同意', '驳回'],
+    dv: ['', '「已阅。」', '「同意。别声张。」', '「驳回。不解释。」'],
+  },
+  es: {
+    title: 'Informe diario de firmas', seal: 'VISTO',
+    seen: ['Visto', '{s}'], ok: ['Aprobado', '{o}'], no: ['Denegado', '{x}'], effect: ['Efecto real', 'ninguno'],
+    v_seen: '«Todo visto. Nada leído.»', v_no: '«Sobre todo denegado. Madera de jefe.»', v_ok: '«Todo aprobado. Ya se enterarán.»', v_tie: '«Un poco de todo. Parece que los has leído.»',
+    decision: 'Resolución', req: 'Solicitud', opinion: 'La dirección dice',
+    op: ['', 'visto', 'aprobado', 'denegado'],
+    dv: ['', '«Visto.»', '«Aprobado. Ni una palabra.»', '«Denegado. Sin explicaciones.»'],
+  },
+  fr: {
+    title: 'Rapport de visas du jour', seal: 'VU',
+    seen: ['Vu', '{s}'], ok: ['Accordé', '{o}'], no: ['Refusé', '{x}'], effect: ['Effet réel', 'aucun'],
+    v_seen: '« Tout vu. Rien lu. »', v_no: '« Surtout des refus. L’étoffe d’un chef. »', v_ok: '« Tout accordé. Ça va se savoir. »', v_tie: '« Un peu de tout. On dirait que vous avez lu. »',
+    decision: 'Décision', req: 'Demande', opinion: 'Avis de la direction',
+    op: ['', 'vu', 'accordé', 'refusé'],
+    dv: ['', '« Vu. »', '« Accordé. Pas un mot. »', '« Refusé. Sans explication. »'],
+  },
+  ja: {
+    title: '決裁日報', seal: '既読',
+    seen: ['既読', '{s} 件'], ok: ['承認', '{o} 件'], no: ['却下', '{x} 件'], effect: ['実際の効力', 'なし'],
+    v_seen: '「すべて既読。一件も読んでいない」', v_no: '「却下が多め。上司の素質あり」', v_ok: '「全部承認。そのうちみんなにバレる」', v_tie: '「承認も却下も。ちゃんと読んだように見える」',
+    decision: '回答', req: '申請', opinion: '上長の意見',
+    op: ['', '既読', '承認', '却下'],
+    dv: ['', '「既読。」', '「承認。他言無用」', '「却下。説明なし」'],
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+/** stamp's verdicts as data `v` numbers them (0: no ?w= memo stamped) */
+export const STAMP_VERDICTS = ['none', 'seen', 'ok', 'no'] as const
+
+/** zip: 保暖验收单 / Warmth Inspection. data {n runs, f fastest teeth per second, s snags, l layers}. */
+const ZIP = {
+  en: {
+    title: 'Warmth Inspection', seal: 'MUM',
+    layers: ['Layers', '{l}, plus 3 heat packs'], runs: ['Zip', 'up and down {n} times'], fast: 'Fastest', snag: ['Caught the lining', '{s} times'],
+    v: '“There is a kind of cold called ‘your mum thinks you’re cold’.”', v_snag: '“Caught the lining {s} times. The zip did nothing wrong.”',
+    small: 'Long johns not counted.',
+  },
+  'zh-CN': {
+    title: '保暖验收单', seal: '妈妈牌',
+    layers: ['层数', '{l} 层，外加 3 片暖宝宝'], runs: ['拉链', '来回 {n} 趟'], fast: '最快', snag: ['夹到里布', '{s} 次'],
+    v: '「有一种冷，叫你妈觉得你冷。」', v_snag: '「夹到里布 {s} 次。拉链没有错。」',
+    small: '秋裤未计入。',
+  },
+  es: {
+    title: 'Inspección de abrigo', seal: 'MAMÁ',
+    layers: ['Capas', '{l}, más 3 parches térmicos'], runs: ['Cremallera', '{n} veces arriba y abajo'], fast: 'Récord', snag: ['Forro pillado', '{s} veces'],
+    v: '«Hay un frío que se llama “tu madre cree que tienes frío”.»', v_snag: '«El forro se ha pillado {s} veces. La cremallera no tiene la culpa.»',
+    small: 'Leotardos no incluidos.',
+  },
+  fr: {
+    title: 'Contrôle de chaleur', seal: 'MAMAN',
+    layers: ['Couches', '{l}, plus 3 chaufferettes'], runs: ['Fermeture', '{n} allers-retours'], fast: 'Record', snag: ['Doublure coincée', '{s} fois'],
+    v: '« Il existe un froid qui s’appelle “ta mère trouve que tu as froid”. »', v_snag: '« Doublure coincée {s} fois. La fermeture n’y est pour rien. »',
+    small: 'Caleçon long non compté.',
+  },
+  ja: {
+    title: '防寒検査票', seal: '母印',
+    layers: ['枚数', '{l} 枚、カイロ 3 枚つき'], runs: ['ファスナー', '{n} 往復'], fast: '最速', snag: ['裏地を噛んだ', '{s} 回'],
+    v: '「母が寒いと思えば、寒いのです」', v_snag: '「裏地を {s} 回噛んだ。ファスナーは悪くない」',
+    small: 'ももひきは数に入っていません。',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** pour: 倒酒技术鉴定书 / Pour Assessment. data {n glass, k golden, b beer, f foam, v: POUR_VERDICTS index + 1, t top-ups, line 0|1}. */
+const POUR = {
+  en: {
+    title: 'Pour Assessment', seal: '0.0%',
+    ratio: ['Beer : foam', '{b} : {f}'], glass: ['Glass', 'no. {n}'], tops: ['Top-ups', '{t}'], line: ['On the line', 'yes'],
+    fine: '“Nothing wrong with it. Nothing to say.”', small: 'For stress relief only. The bottle says 0.0%.',
+  },
+  'zh-CN': {
+    title: '倒酒技术鉴定书', seal: '0.0%',
+    ratio: ['酒 : 沫', '{b} : {f}'], glass: ['杯次', '第 {n} 杯'], tops: ['续杯', '{t} 次'], line: ['压线', '是'],
+    fine: '「不多不少。没什么可说的。」', small: '本单仅供解压。瓶子上写着 0.0%。',
+  },
+  es: {
+    title: 'Evaluación del tirado', seal: '0,0 %',
+    ratio: ['Cerveza : espuma', '{b} : {f}'], glass: ['Vaso', 'n.º {n}'], tops: ['Rellenos', '{t}'], line: ['En la línea', 'sí'],
+    fine: '«Nada que objetar. Nada que decir.»', small: 'Solo para desestresarse. La botella dice 0,0 %.',
+  },
+  fr: {
+    title: 'Évaluation du service', seal: '0,0 %',
+    ratio: ['Bière : mousse', '{b} : {f}'], glass: ['Verre', 'n° {n}'], tops: ['Complété', '{t} fois'], line: ['Pile sur la ligne', 'oui'],
+    fine: '« Rien à redire. Rien à dire. »', small: 'Pour se détendre uniquement. La bouteille indique 0,0 %.',
+  },
+  ja: {
+    title: '注ぎ方鑑定書', seal: '0.0%',
+    ratio: ['ビール : 泡', '{b} : {f}'], glass: ['杯数', '{n} 杯目'], tops: ['注ぎ足し', '{t} 回'], line: ['ライン', 'ぴったり'],
+    fine: '「過不足なし。言うことなし」', small: 'ストレス解消専用。ボトルには 0.0% とあります。',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+/** pour's verdict ids (GA `verdict`, stats.last); data `v` is the index + 1. The line is the toy's own `pour_<id>` (fine has none). */
+export const POUR_VERDICTS = ['golden', 'flat', 'foamy', 'allfoam', 'overflow', 'short', 'table', 'fine'] as const
+
+/** boom: 违规燃放告知单 / Firecracker Violation Notice. data {n bangs, e scooters woken, d duds}. No challenge parameter. */
+const BOOM = {
+  en: {
+    title: 'Firecracker Violation Notice',
+    set: ['Set off', '{n} bangs'], woke: ['Scooters woken', '{e}'], duds: ['Duds', '{d} (not picked up)'],
+    v: '“Digital. It does not count.”', v500: '“The Management has given up”',
+    small: 'This notice does not cancel your New Year.',
+    done: 'I set off {n} firecrackers where they are banned. Every scooter woke up. Your turn:',
+    invite: 'You can light firecrackers here. They are digital, so nobody can stop you:',
+  },
+  'zh-CN': {
+    title: '违规燃放告知单',
+    set: ['燃放', '{n} 响'], woke: ['惊醒电动车', '{e} 辆'], duds: ['哑炮', '{d} 个（没捡）'],
+    v: '「电子的，不算」', v500: '「物业已放弃」',
+    small: '本单不影响你过年。',
+    done: '我在禁放区放了 {n} 响，整排电动车都醒了。你也来一挂：',
+    invite: '这儿能放鞭炮。电子的，物业管不着：',
+  },
+  es: {
+    title: 'Aviso de infracción: petardos',
+    set: ['Detonados', '{n} petardos'], woke: ['Motos despertadas', '{e}'], duds: ['Fallidos', '{d} (sin recoger)'],
+    v: '«Es digital. No cuenta.»', v500: '«La comunidad se ha rendido»',
+    small: 'Este aviso no anula tu Año Nuevo.',
+    done: 'He tirado {n} petardos donde están prohibidos. Se han despertado todas las motos. Te toca:',
+    invite: 'Aquí se pueden tirar petardos. Son digitales, así que nadie te lo puede impedir:',
+  },
+  fr: {
+    title: 'Avis d’infraction : pétards',
+    set: ['Tirés', '{n} pétards'], woke: ['Scooters réveillés', '{e}'], duds: ['Ratés', '{d} (pas ramassés)'],
+    v: '« C’est numérique. Ça ne compte pas. »', v500: '« Le syndic a abandonné »',
+    small: 'Cet avis n’annule pas votre Nouvel An.',
+    done: 'J’ai fait péter {n} pétards là où c’est interdit. Tous les scooters se sont réveillés. À vous :',
+    invite: 'Ici, on peut lancer des pétards. Ils sont numériques, personne ne peut vous en empêcher :',
+  },
+  ja: {
+    title: '爆竹違反のお知らせ',
+    set: ['点火', '{n} 発'], woke: ['起こしたスクーター', '{e} 台'], duds: ['不発', '{d} 個（拾っていない）'],
+    v: '「デジタルなので、ノーカウント」', v500: '「管理会社はあきらめました」',
+    small: 'このお知らせで、あなたの正月はなくなりません。',
+    done: '禁止区域で爆竹を {n} 発鳴らした。スクーターが全部起きた。次はあなた：',
+    invite: 'ここでは爆竹が鳴らせます。デジタルなので、誰にも止められません：',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/**
+ * chop: 刀工鉴定书 / Knife Skills Certificate. data {veg 1–4 (CHOP_VEG), n slices, mean tenths of a mm, grade 1–5}.
+ * `g` is the chef's line per grade (index grade − 1), without "师傅：". `veg` is the vegetable in a sentence, `vegRow` on the card.
+ */
+const CHOP = {
+  en: {
+    title: 'Knife Skills Certificate',
+    subject: 'Subject', slices: ['Slices', '{n}'], mean: ['Average', '{mean} mm'], rival: ['Their board', '{r} slices'],
+    veg: ['one cucumber', 'one carrot', 'one scallion', 'one onion'], vegRow: ['one cucumber', 'one carrot', 'one scallion', 'one onion'],
+    g: ['This is for soup, I assume.', 'You call that a slice? That is a block.', 'Home cooking. Edible.', 'Some you can read through. Some would chip a tooth.', 'Thin and even. You may leave the school.'],
+    onion: 'Not crying. It is the onion.',
+    small: 'Examined by: the chef (gone home)',
+    done: 'I cut {veg} into {n} slices, {mean} mm each on average. The chef said: {verdict} Your turn:',
+    invite: 'There is a cucumber and a cleaver here. Show the chef:',
+    back: 'Send your slices back',
+  },
+  'zh-CN': {
+    title: '刀工鉴定书',
+    subject: '食材', slices: ['片数', '{n} 片'], mean: ['平均厚度', '{mean} 毫米'], rival: ['对手', '{r} 片'],
+    veg: ['一根黄瓜', '一根胡萝卜', '一根葱', '一个洋葱'], vegRow: ['黄瓜一根', '胡萝卜一根', '葱一根', '洋葱一个'],
+    g: ['你这是炖汤用的吧。', '这是片？这是块。', '家常水平。能吃。', '有的透光，有的硌牙。', '薄厚均匀。可以出师了。'],
+    onion: '不是哭，是洋葱',
+    small: '鉴定人：师傅（已下班）',
+    done: '我把{veg}切了 {n} 片，平均 {mean} 毫米。师傅说：{verdict} 你来：',
+    invite: '这儿有根黄瓜和一把菜刀。切给师傅看看：',
+    back: '把刀工甩回去',
+  },
+  es: {
+    title: 'Certificado de corte',
+    subject: 'Ingrediente', slices: ['Rodajas', '{n}'], mean: ['Grosor medio', '{mean} mm'], rival: ['Su tabla', '{r} rodajas'],
+    veg: ['un pepino', 'una zanahoria', 'una cebolleta', 'una cebolla'], vegRow: ['un pepino', 'una zanahoria', 'una cebolleta', 'una cebolla'],
+    g: ['Esto será para sopa, supongo.', '¿A eso lo llamas rodaja? Eso es un taco.', 'Cocina casera. Se puede comer.', 'Unas se leen al trasluz. Otras rompen un diente.', 'Finas y parejas. Ya puedes dejar la escuela.'],
+    onion: 'No lloro. Es la cebolla.',
+    small: 'Examinado por: el chef (ya se ha ido a casa)',
+    done: 'He cortado {veg} en {n} rodajas, {mean} mm de media. El chef ha dicho: {verdict} Te toca:',
+    invite: 'Aquí hay un pepino y un cuchillo de carnicero. Enséñaselo al chef:',
+    back: 'Devuélvele tus rodajas',
+  },
+  fr: {
+    title: 'Certificat de taille',
+    subject: 'Produit', slices: ['Tranches', '{n}'], mean: ['Épaisseur moyenne', '{mean} mm'], rival: ['Sa planche', '{r} tranches'],
+    veg: ['un concombre', 'une carotte', 'un oignon vert', 'un oignon'], vegRow: ['un concombre', 'une carotte', 'un oignon vert', 'un oignon'],
+    g: ['C’est pour un bouillon, je suppose.', 'Vous appelez ça une tranche ? C’est un bloc.', 'Cuisine maison. Ça se mange.', 'Certaines laissent lire au travers. D’autres cassent une dent.', 'Fines et régulières. Vous pouvez quitter l’école.'],
+    onion: 'Je ne pleure pas. C’est l’oignon.',
+    small: 'Examiné par : le chef (rentré chez lui)',
+    done: 'J’ai coupé {veg} en {n} tranches, {mean} mm en moyenne. Le chef a dit : {verdict} À vous :',
+    invite: 'Il y a ici un concombre et un couperet. Montrez au chef :',
+    back: 'Renvoyer vos tranches',
+  },
+  ja: {
+    title: '包丁さばき鑑定書',
+    subject: '食材', slices: ['枚数', '{n} 枚'], mean: ['平均の厚さ', '{mean} mm'], rival: ['相手', '{r} 枚'],
+    veg: ['きゅうり 1 本', 'にんじん 1 本', 'ねぎ 1 本', '玉ねぎ 1 個'], vegRow: ['きゅうり 1 本', 'にんじん 1 本', 'ねぎ 1 本', '玉ねぎ 1 個'],
+    g: ['これはスープ用だな。', 'これが薄切り？ これは塊だ。', '家庭料理だな。食べられる。', '透けるのもあれば、歯が欠けそうなのもある。', '厚さが揃っている。もう独り立ちしていい。'],
+    onion: '泣いてない。玉ねぎのせい',
+    small: '鑑定人：師匠（もう帰った）',
+    done: '{veg}を {n} 枚に切った。平均 {mean} mm。師匠いわく：{verdict} 次はあなた：',
+    invite: 'きゅうりと中華包丁がある。師匠に見せてみて：',
+    back: '切った結果を送り返す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+/** chop's vegetables, in the order data `veg` and the link's ?d= number them (1-based) */
+export const CHOP_VEG = ['cucumber', 'carrot', 'scallion', 'onion'] as const
+
+/** scoop: 吃瓜记录 / Melon Report. data {n scoops, m 1 if the middle is still there else 0, k seeds}. */
+const SCOOP = {
+  en: {
+    title: 'Melon Report',
+    scoops: ['Scoops', '{n}'], mid: 'The middle', saved: 'saved', eaten: 'eaten', seeds: ['Seeds', '{k}'],
+    v1: '“I left you the middle”', v0: '“I ate the middle. The edges are yours.”',
+    small: 'Ripeness guaranteed.',
+    done1: 'I took {n} scoops of this melon and left the middle one for you:',
+    done0: 'Half a melon. I ate the middle. The edges are yours:',
+    invite: 'Half a watermelon and a spoon. The middle is yours:',
+    back: 'Send a melon back',
+  },
+  'zh-CN': {
+    title: '吃瓜记录',
+    scoops: ['已挖', '{n} 勺'], mid: '中间那一勺', saved: '留着', eaten: '已吃', seeds: ['吐籽', '{k} 粒'],
+    v1: '「中间那勺，留给你了」', v0: '「中间那勺我先吃了。边上的给你。」',
+    small: '本瓜保熟。',
+    done1: '半个西瓜我挖了 {n} 勺，中间那勺给你留着：',
+    done0: '半个西瓜，中间那勺我先吃了。边上的给你留着：',
+    invite: '这儿有半个西瓜和一把勺。中间那勺归你：',
+    back: '回敬一勺',
+  },
+  es: {
+    title: 'Informe de sandía',
+    scoops: ['Cucharadas', '{n}'], mid: 'El centro', saved: 'guardado', eaten: 'comido', seeds: ['Pepitas', '{k}'],
+    v1: '«Te he dejado el centro»', v0: '«Me he comido el centro. Los bordes son tuyos.»',
+    small: 'Madurez garantizada.',
+    done1: 'Me he comido {n} cucharadas de esta sandía y te he guardado la del centro:',
+    done0: 'Media sandía. Me he comido el centro. Los bordes son tuyos:',
+    invite: 'Media sandía y una cuchara. El centro es tuyo:',
+    back: 'Devuélvele una sandía',
+  },
+  fr: {
+    title: 'Rapport pastèque',
+    scoops: ['Cuillerées', '{n}'], mid: 'Le milieu', saved: 'gardé', eaten: 'mangé', seeds: ['Pépins', '{k}'],
+    v1: '« Je vous ai laissé le milieu »', v0: '« J’ai mangé le milieu. Les bords sont à vous. »',
+    small: 'Mûre garantie.',
+    done1: 'J’ai pris {n} cuillerées de cette pastèque et je vous ai laissé celle du milieu :',
+    done0: 'Une demi-pastèque. J’ai mangé le milieu. Les bords sont à vous :',
+    invite: 'Une demi-pastèque et une cuillère. Le milieu est pour vous :',
+    back: 'Renvoyer une pastèque',
+  },
+  ja: {
+    title: 'スイカ記録',
+    scoops: ['すくった', '{n} さじ'], mid: 'まん中のひとさじ', saved: '残してある', eaten: '食べた', seeds: ['種', '{k} 粒'],
+    v1: '「まん中は、あなたに残した」', v0: '「まん中は先に食べた。まわりはあなたに」',
+    small: 'このスイカは熟れています。',
+    done1: 'スイカを {n} さじすくって、まん中のひとさじはあなたに残した：',
+    done0: 'スイカ半分。まん中は先に食べた。まわりはあなたに：',
+    invite: 'スイカ半分とスプーンがひとつ。まん中はあなたのもの：',
+    back: 'スイカを送り返す',
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>
+
+/** chop's challenge link: ?d=<veg 1–4><slices, 3 digits>, e.g. ?d=1086 */
+export const chopQuery = (veg: number, n: number) => `?d=${veg}${String(Math.max(0, Math.min(999, Math.round(n)))).padStart(3, '0')}`
+/** chop: a challenge link's vegetable and the sender's slices (?d=), when this visit is a recipient's; anything not ^[1-4]\d{3}$ is ignored */
+export function chopRival(): { veg: number; n: number } | null {
+  if (!landing.recipient) return null
+  const m = /^([1-4])(\d{3})$/.exec(new URLSearchParams(location.search).get('d') || '')
+  return m ? { veg: Number(m[1]), n: Number(m[2]) } : null
+}
+/** scoop's gift link: ?m=1 (the middle was left for you) or ?m=0 (it was eaten) */
+export const scoopQuery = (m: number) => `?m=${m ? 1 : 0}`
+/** scoop: the gift a recipient's melon arrives with (1 or 0), or null when absent, not a recipient, or another value */
+export function scoopGift(): 0 | 1 | null {
+  if (!landing.recipient) return null
+  const v = new URLSearchParams(location.search).get('m')
+  return v === '1' ? 1 : v === '0' ? 0 : null
+}
+
 // ---------- looks (the toy's own surface and paper) ----------
 
 const DARK: Look = { surface: ['#1b1b22', '#0c0c12'], grain: 'rgba(255,255,255,0.025)', paper: '#F7F4EC', ink: '#22201C', faint: 'rgba(34,32,28,0.5)', accent: '#22201C', accent2: 'rgba(34,32,28,0.35)' }
@@ -1165,6 +1458,12 @@ const LOOKS: Partial<Record<ToyId, Look>> = {
   yoink: { surface: ['#E9DCC8', '#D9C6AA'], grain: 'rgba(90,60,30,0.05)', paper: '#FFFDF7', ink: '#3A1E14', faint: 'rgba(58,30,20,0.5)', accent: '#B3261E', accent2: 'rgba(179,38,30,0.35)' },
   silk: { surface: ['#F3EADB', '#E6D8C2'], grain: 'rgba(120,95,60,0.05)', paper: '#FFFDF8', ink: '#3B3A32', faint: 'rgba(59,58,50,0.5)', accent: '#7A9A6E', accent2: 'rgba(122,154,110,0.35)' },
   peel: { surface: ['#ECE7DF', '#DCD5CA'], grain: 'rgba(80,70,60,0.05)', paper: '#FFFFFF', ink: '#26302A', faint: 'rgba(38,48,42,0.5)', accent: '#2E7D32', accent2: 'rgba(46,125,50,0.35)' },
+  stamp: { surface: ['#4A2F1E', '#2A1A10'], grain: 'rgba(255,226,170,0.035)', paper: '#FBFAF5', ink: '#2B2A28', faint: 'rgba(43,42,40,0.5)', accent: '#C8281E', accent2: 'rgba(39,64,139,0.4)' },
+  zip: { surface: ['#D8432F', '#9E2A1E'], grain: 'rgba(255,255,255,0.04)', paper: '#FFFDF6', ink: '#3A1E14', faint: 'rgba(58,30,20,0.5)', accent: '#B5351F', accent2: 'rgba(181,53,31,0.35)' },
+  pour: { surface: ['#2A1D14', '#14110E'], grain: 'rgba(255,214,150,0.035)', paper: '#FFF8E7', ink: '#3A2618', faint: 'rgba(58,38,24,0.5)', accent: '#C8281E', accent2: '#F5B92E' },
+  boom: { surface: ['#2A2F3D', '#1B2233'], grain: 'rgba(255,255,255,0.04)', paper: '#FFFDF8', ink: '#1E1A18', faint: 'rgba(30,26,24,0.5)', accent: '#C8201C', accent2: 'rgba(200,32,28,0.35)' },
+  chop: { surface: ['#E4C28E', '#C99B5E'], grain: 'rgba(80,50,20,0.06)', paper: '#FFFDF6', ink: '#2E2418', faint: 'rgba(46,36,24,0.5)', accent: '#2F6B2B', accent2: 'rgba(47,107,43,0.35)' },
+  scoop: { surface: ['#E3D3A6', '#CDBA86'], grain: 'rgba(90,70,20,0.06)', paper: '#FFFDF7', ink: '#3A1418', faint: 'rgba(58,20,24,0.5)', accent: '#D21F36', accent2: 'rgba(31,91,46,0.4)' },
 }
 const look = (toy: ToyId) => LOOKS[toy] ?? LOOKS.purr!
 
@@ -1196,6 +1495,9 @@ export function shareUrl(toy: ToyId, method?: Method): string {
   else if (toy === 'yoink' && store.done && store.peak?.data.set) q = `?b=${store.peak.data.set}${Math.min(9, store.peak.data.k ?? 0)}`
   // silk: the sender's view, so the recipient's first open plays it
   else if (toy === 'silk' && store.done && (store.peak?.data.view ?? 0) > 0) q = `?v=${store.peak!.data.view}`
+  // chop: the vegetable and the sender's slices, as a challenge; scoop: whether the middle was left
+  else if (toy === 'chop' && store.done && store.peak?.data.veg && store.peak.data.n) q = chopQuery(store.peak.data.veg, store.peak.data.n)
+  else if (toy === 'scoop' && store.done && store.peak && store.peak.data.m !== undefined) q = scoopQuery(store.peak.data.m)
   const base = `https://${toy}.integ.life/${q && GIFT_PAGE.includes(toy) ? 'g/' : ''}`
   if (method) q += `${q ? '&' : '?'}r=${method}${hopOut()}`
   return base + q
@@ -1291,6 +1593,22 @@ export function shareText(toy: ToyId): string {
     }
     case 'pour':
       return !n ? tx('share_pour') : stats.last === 'golden' ? tx('share_pour_golden', { n }) : tx('share_pour_stat', { n, k })
+    case 'boom': {
+      const T = BOOM[locale]
+      const p = store.peak?.data
+      return store.done && p?.n ? fill(T.done, { n: p.n }) : T.invite
+    }
+    case 'chop': {
+      const T = CHOP[locale]
+      const p = store.peak?.data
+      if (!store.done || !p?.n) return T.invite
+      return fill(T.done, { veg: T.veg[(p.veg ?? 1) - 1] ?? T.veg[0], n: p.n, mean: ((p.mean ?? 0) / 10).toFixed(1), verdict: chopVerdict(p) })
+    }
+    case 'scoop': {
+      const T = SCOOP[locale]
+      const p = store.peak?.data
+      return store.done && p?.n ? fill(p.m ? T.done1 : T.done0, { n: p.n }) : T.invite
+    }
     default:
       return (n && tx(`share_${toy}_stat`, { n })) || tx(`share_${toy}`)
   }
@@ -1303,6 +1621,8 @@ export function primaryLabel(toy: ToyId) {
   if ((toy === 'pop' || toy === 'void') && store.done && store.peak?.data.s) return TIME_BACK[locale]
   if (toy === 'twirl' && store.done && (store.peak?.data.t ?? 0) >= 5) return TWIRL[locale].back
   if (toy === 'yoink' && store.done && yoinkRival()) return YOINK[locale].back
+  if (toy === 'chop' && store.done && chopRival()) return CHOP[locale].back
+  if (toy === 'scoop' && store.done && scoopGift() !== null) return SCOOP[locale].back
   return toy === 'purr' ? PURR[locale].reply : S.reply
 }
 
@@ -1510,6 +1830,91 @@ function silkDoc(p: Record<string, number> | null): Doc {
 }
 
 const quotes = () => (locale === 'zh-CN' || locale === 'ja' ? ['「', '」'] : locale === 'fr' ? ['« ', ' »'] : locale === 'es' ? ['«', '»'] : ['“', '”'])
+const inQuotes = (s: string) => quotes().join(s)
+
+// batch 3: each falls back to defaultDoc while the toy has no data yet, so a parked build never shows a half card
+
+/** stamp: the day's report, or the 批复 on a friend's ?w= memo once it is stamped (the words on the card only, as smash's) */
+function stampDoc(p: Record<string, number> | null): Doc {
+  const T = STAMP[locale]
+  const base = { look: look('stamp'), focus: 0.6, small: tx('stamp_fineprint'), call: S.call, host: 'stamp.integ.life' }
+  const v = p?.v && p.v > 0 && p.v < STAMP_VERDICTS.length ? p.v : 0
+  const w = stats.words?.[0]
+  if (v && w) return { ...base, title: T.decision, rows: [[T.req, inQuotes(quote(w))], [T.opinion, T.op[v]]], verdict: T.dv[v] }
+  const s = p?.s ?? 0
+  const o = p?.o ?? 0
+  const x = p?.x ?? 0
+  const top = Math.max(s, o, x)
+  const verdict = [s, o, x].filter((c) => c === top).length > 1 ? T.v_tie : top === s ? T.v_seen : top === x ? T.v_no : T.v_ok
+  const rows: [string, string][] = [
+    [T.seen[0], fill(T.seen[1], { s })],
+    [T.ok[0], fill(T.ok[1], { o })],
+    [T.no[0], fill(T.no[1], { x })],
+    [T.effect[0], T.effect[1]],
+  ]
+  return { ...base, title: T.title, seal: T.seal, rows, verdict }
+}
+
+function zipDoc(p: Record<string, number>): Doc {
+  const T = ZIP[locale]
+  const s = p.s ?? 0
+  const rows: [string, string][] = [[T.layers[0], fill(T.layers[1], { l: p.l || 4 })]]
+  if (p.n) rows.push([T.runs[0], fill(T.runs[1], { n: p.n })])
+  const fast = p.f ? tx('zip_fast', { n: p.f }).replace(/[。.]\s*$/, '') : ''
+  if (fast) rows.push([T.fast, fast])
+  if (s > 0) rows.push([T.snag[0], fill(T.snag[1], { s })])
+  return { look: look('zip'), title: T.title, seal: T.seal, rows, focus: 0.45, verdict: s >= 3 ? fill(T.v_snag, { s }) : T.v, small: T.small, call: S.call, host: 'zip.integ.life' }
+}
+
+function pourDoc(p: Record<string, number>): Doc {
+  const T = POUR[locale]
+  const id = POUR_VERDICTS[(p.v ?? 0) - 1] ?? (POUR_VERDICTS as readonly string[]).find((v) => v === stats.last) ?? 'fine'
+  const rows: [string, string][] = []
+  if (p.b !== undefined && p.f !== undefined) rows.push([T.ratio[0], fill(T.ratio[1], { b: p.b, f: p.f })])
+  if (p.n) rows.push([T.glass[0], fill(T.glass[1], { n: p.n })])
+  if ((p.t ?? 0) > 1) rows.push([T.tops[0], fill(T.tops[1], { t: p.t })])
+  if (p.line) rows.push([T.line[0], T.line[1]])
+  const line = id === 'fine' ? '' : tx(`pour_${id}`)
+  const small = (id === 'golden' && tx('pour_proverb')) || T.small
+  return { look: look('pour'), title: T.title, seal: T.seal, rows, focus: 0.55, verdict: line ? inQuotes(line) : T.fine, small, call: S.call, host: 'pour.integ.life' }
+}
+
+function boomDoc(p: Record<string, number>): Doc {
+  const T = BOOM[locale]
+  const n = p.n ?? 0
+  const rows: [string, string][] = []
+  if (n) rows.push([T.set[0], fill(T.set[1], { n })])
+  if (p.e) rows.push([T.woke[0], fill(T.woke[1], { e: p.e })])
+  if (p.d) rows.push([T.duds[0], fill(T.duds[1], { d: p.d })])
+  return { look: look('boom'), title: T.title, rows, focus: 0.3, verdict: n >= 500 ? T.v500 : T.v, small: T.small, call: S.call, host: 'boom.integ.life' }
+}
+
+/** the chef's line for a chop result (no quotes): the onion's own, else by grade 1–5 */
+function chopVerdict(p: Record<string, number>): string {
+  const T = CHOP[locale]
+  if (p.veg === 4) return T.onion
+  return T.g[Math.max(1, Math.min(5, p.grade || 1)) - 1]
+}
+
+function chopDoc(p: Record<string, number>): Doc {
+  const T = CHOP[locale]
+  const veg = p.veg && p.veg >= 1 && p.veg <= 4 ? p.veg : 1
+  const rows: [string, string][] = [[T.subject, T.vegRow[veg - 1]]]
+  if (p.n) rows.push([T.slices[0], fill(T.slices[1], { n: p.n })])
+  if (p.mean) rows.push([T.mean[0], fill(T.mean[1], { mean: (p.mean / 10).toFixed(1) })])
+  const rv = chopRival()
+  if (rv && store.done) rows.push([T.rival[0], fill(T.rival[1], { r: rv.n })])
+  return { look: look('chop'), title: T.title, rows, focus: 0.5, verdict: inQuotes(chopVerdict(p)), small: T.small, call: S.call, host: 'chop.integ.life' }
+}
+
+function scoopDoc(p: Record<string, number>): Doc {
+  const T = SCOOP[locale]
+  const rows: [string, string][] = []
+  if (p.n) rows.push([T.scoops[0], fill(T.scoops[1], { n: p.n })])
+  rows.push([T.mid, p.m ? T.saved : T.eaten])
+  if (p.k !== undefined) rows.push([T.seeds[0], fill(T.seeds[1], { k: p.k })])
+  return { look: look('scoop'), title: T.title, rows, focus: 0.47, verdict: p.m ? T.v1 : T.v0, small: T.small, call: S.call, host: 'scoop.integ.life' }
+}
 
 /** Every toy without its own document yet: its name and its current share line. */
 function defaultDoc(toy: ToyId): Doc {
@@ -1530,5 +1935,13 @@ export function buildDoc(toy: ToyId, peak: Peak | null): Doc {
   if (toy === 'twirl') return twirlDoc(p)
   if (toy === 'yoink') return yoinkDoc(p)
   if (toy === 'silk') return silkDoc(p)
+  if (p) {
+    if (toy === 'stamp' && (p.n || p.v)) return stampDoc(p)
+    if (toy === 'zip' && p.n) return zipDoc(p)
+    if (toy === 'pour' && p.n) return pourDoc(p)
+    if (toy === 'boom' && p.n) return boomDoc(p)
+    if (toy === 'chop' && p.n) return chopDoc(p)
+    if (toy === 'scoop' && p.n) return scoopDoc(p)
+  }
   return (toy === 'scratch' && scratchDoc(p)) || defaultDoc(toy)
 }

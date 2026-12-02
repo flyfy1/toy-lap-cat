@@ -27,6 +27,9 @@ const TITLES: Record<ToyId, string> = {
   twirl: 'Give It a Twirl',
   yoink: 'Tablecloth Trick',
   silk: 'Smooth as Silk',
+  boom: 'Light the Fuse',
+  chop: 'Knife Skills',
+  scoop: 'The Middle Scoop',
 }
 
 type W = Window & { dataLayer?: unknown[] }
@@ -80,6 +83,12 @@ export type ActKind =
   | 'spin' | 'fabric' // twirl
   | 'pull' | 'clean' | 'break' | 'table' // yoink
   | 'open' | 'cat' | 'puff' // silk (and 'drag', as void)
+  | 'stamp_seen' | 'stamp_ok' | 'stamp_no' // stamp
+  | 'zip' | 'layer' | 'snag' | 'redress' // zip
+  | 'pour' | 'topup' | 'drink' // pour
+  | 'strike' | 'fuse' | 'string' | 'dud' | 'hush' // boom
+  | 'chop' | 'veg' | 'garlic' // chop
+  | 'scoop' | 'thump' | 'melon' // scoop
 
 let eng: ((kind: string) => void) | null = null
 const queued: string[] = []
