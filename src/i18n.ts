@@ -86,11 +86,15 @@ export function addStrings(more: Record<string, string>) {
 export const list = (key: ListKey): readonly string[] => M[key] as readonly string[]
 
 /** Localised <html lang>, <title> and description for the current toy. */
+// English keeps the static <title> and description from index.html (the SEO copy, which Google also sees after JS runs).
+const STATIC_TITLE = typeof document === 'undefined' ? '' : document.title
+const STATIC_DESC = typeof document === 'undefined' ? '' : (document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '')
+
 export function applyMeta(toy: ToyId) {
   document.documentElement.lang = locale
   const name = tx(`name_${toy}`)
-  document.title = locale === 'en' ? `${name} · integ.life` : `${name} · ${({ ...en, ...TOY.en } as Record<string, unknown>)[`name_${toy}`]}`
-  document.querySelector('meta[name="description"]')?.setAttribute('content', tx(`desc_${toy}`))
+  document.title = locale === 'en' ? STATIC_TITLE || `${name} · integ.life` : `${name} · ${({ ...en, ...TOY.en } as Record<string, unknown>)[`name_${toy}`]}`
+  document.querySelector('meta[name="description"]')?.setAttribute('content', locale === 'en' && STATIC_DESC ? STATIC_DESC : tx(`desc_${toy}`))
   const local = document.getElementById('about-local')
   if (local && locale !== 'en') {
     local.replaceChildren()
