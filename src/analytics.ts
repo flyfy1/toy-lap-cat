@@ -2,8 +2,10 @@
 // Reuses the "Integ Games" GA4 property (games.integ.life, same integ.life account); the toys are
 // told apart by page title ("Toy · …") and hostname.
 // Follows the integ.life convention: production host only, consent queued first,
-// no auto page_view, no ads signals, fixed titles and paths, no referrer.
+// no auto page_view, no ads signals, fixed titles and paths; utm_* params kept on page_location and the
+// referrer's origin (other hosts only, first page_view only) as page_referrer, see gaPage.ts (2026-12-08).
 import type { ToyId } from './i18n'
+import { gaLocation, gaReferrer } from './gaPage'
 
 export const MEASUREMENT_ID = 'G-FZ76Z2ZFKD' // Integ Games property; empty string turns analytics off
 export const GA_ROLLUP_ID = 'G-S3SWEL5RC8' // integ.life all-sites rollup ("Integ Life Portal"), same hits as MEASUREMENT_ID
@@ -67,7 +69,12 @@ export function startAnalytics(toy: ToyId) {
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' })
   gtag('js', new Date())
   gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false })
-  const page = { page_location: `https://${host}/`, page_referrer: '', page_title: `Toy · ${TITLES[toy]}` }
+  // page_referrer stays set explicitly (also on config), or gtag would fall back to the full document.referrer
+  const page = {
+    page_location: gaLocation(host, '/', w.location.search),
+    page_referrer: gaReferrer(document.referrer, w.location.hostname, true),
+    page_title: `Toy · ${TITLES[toy]}`,
+  }
   gtag('config', MEASUREMENT_ID, { send_page_view: false, ...page })
   gtag('config', GA_ROLLUP_ID, { send_page_view: false, ...page })
   gtag('event', 'page_view', { send_to: SEND_TO, ...page })
