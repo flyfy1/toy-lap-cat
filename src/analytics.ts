@@ -54,12 +54,32 @@ const TITLES: Record<ToyId, string> = {
 type W = Window & { dataLayer?: unknown[] }
 let gtag: ((...args: unknown[]) => void) | null = null
 
+/**
+ * Internal visits (the owner's own devices): a copy of internalVisit() in gtm.ts, kept here because gtm.ts is a
+ * lazy chunk loaded only after gtag is set up. Same cookie string, same regex (test/gtm.test.ts checks they match).
+ * `?internal=1` writes `integ_internal=1` for all of .integ.life, `?internal=0` removes it; true while it is set.
+ */
+function internalVisit(w: Window): boolean {
+  try {
+    const flag = new URLSearchParams(w.location.search).get('internal')
+    const cookie = (value: string, age: number) =>
+      (w.document.cookie = `integ_internal=${value}; Domain=.integ.life; Path=/; Max-Age=${age}; SameSite=Lax; Secure`)
+    if (flag === '0') cookie('', 0)
+    else if (flag !== null) cookie('1', 63072000)
+    return /(?:^|;\s*)integ_internal=1(?:;|$)/.test(w.document.cookie)
+  } catch {
+    return false
+  }
+}
+
 export function startAnalytics(toy: ToyId) {
   const w = window as W
   // as i18n.ts toyHost (blow lives at cart.integ.life); inline so analytics.ts keeps a type-only import of i18n.ts,
   // which otherwise splits i18n into its own chunk in some toys
   const host = `${toy === 'blow' ? 'cart' : toy}.integ.life`
   if (!MEASUREMENT_ID || gtag || w.location.hostname !== host || w.top !== w.self) return
+  // an internal device: no gtag, no gtag.js, no container, no engagement chunk; track() and act() stay no-ops
+  if (internalVisit(w)) return
   w.dataLayer = w.dataLayer || []
   gtag = function () {
     // gtag expects the Arguments object, not an array

@@ -1,7 +1,8 @@
 // node --test test/  (Node 23+ strips the types). Shared file: the family GTM loader (src/gtm.ts).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { linkEvent, errorText, startGtm, gtmEvent, gtmPage, GTM_ID } from '../src/gtm.ts'
+import { readFileSync } from 'node:fs'
+import { linkEvent, errorText, startGtm, gtmEvent, gtmPage, internalVisit, GTM_ID } from '../src/gtm.ts'
 
 test('links to other hosts: host and path only, never the query or fragment', () => {
   assert.deepEqual(linkEvent('https://twitter.com/intent/tweet?text=ZZMARKERZZ#x', 'knock.integ.life', false), [
@@ -119,4 +120,66 @@ test('startGtm: init push carries the page fields, the container loads once, uni
   assert.deepEqual(dl[9], { event: 'integ_web_vitals', integ_ev: { lcp_ms: undefined, fcp_ms: undefined, inp_ms: undefined, cls_x1000: 0, ttfb_ms: 82 } })
   assert.equal(dl.length, 10)
   assert.ok(!dl.some((e) => e.event === 'page_view'), 'never a page_view')
+})
+
+// a document.cookie with the browser's shape: writes are "name=value; attributes", reads are "a=1; b=2"
+function cookieWindow(search: string, initial: Record<string, string> = {}) {
+  const jar = new Map(Object.entries(initial))
+  const writes: string[] = []
+  const document = {
+    get cookie() {
+      return [...jar].map(([k, v]) => `${k}=${v}`).join('; ')
+    },
+    set cookie(s: string) {
+      writes.push(s)
+      const [pair] = s.split(';')
+      const [k, v] = pair.split('=')
+      if (/;\s*Max-Age=0(?:;|$)/.test(s)) jar.delete(k)
+      else jar.set(k, v)
+    },
+  }
+  return { win: { location: { search }, document } as unknown as Window, jar, writes }
+}
+
+test('internalVisit: ?internal=1 writes the family cookie for .integ.life, ?internal=0 clears it', () => {
+  const on = cookieWindow('?utm_source=x&internal=1')
+  assert.equal(internalVisit(on.win), true)
+  assert.deepEqual(on.writes, ['integ_internal=1; Domain=.integ.life; Path=/; Max-Age=63072000; SameSite=Lax; Secure'])
+  assert.equal(internalVisit(cookieWindow('', { integ_internal: '1' }).win), true, 'later visits without the parameter')
+
+  const off = cookieWindow('?internal=0', { a: 'b', integ_internal: '1' })
+  assert.equal(internalVisit(off.win), false)
+  assert.deepEqual(off.writes, ['integ_internal=; Domain=.integ.life; Path=/; Max-Age=0; SameSite=Lax; Secure'])
+  assert.equal(off.jar.has('integ_internal'), false)
+})
+
+test('internalVisit: true only for integ_internal=1', () => {
+  assert.equal(internalVisit(cookieWindow('').win), false)
+  assert.equal(internalVisit(cookieWindow('', { integ_internal: '0' }).win), false)
+  assert.equal(internalVisit(cookieWindow('', { integ_internal: '11' }).win), false)
+  assert.equal(internalVisit(cookieWindow('', { xinteg_internal: '1' }).win), false)
+  assert.equal(internalVisit(cookieWindow('', { a: 'b', integ_internal: '1', c: 'd' }).win), true)
+  const bare = cookieWindow('?w=abc')
+  internalVisit(bare.win)
+  assert.deepEqual(bare.writes, [], 'no parameter: nothing written')
+  assert.equal(internalVisit({} as Window), false, 'a broken window never throws')
+})
+
+test('startGtm on an internal device: no dataLayer push, no container script', () => {
+  const { win, scripts } = fakeWindow()
+  ;(win.document as Record<string, unknown>).cookie = 'theme=dark; integ_internal=1'
+  startGtm({ ga_id: 'G-FZ76Z2ZFKD', kind: 'toy', page_location: 'https://knock.integ.life/', page_title: 'Toy · Knock on Wood', page_referrer: '' }, win as unknown as Window)
+  assert.equal((win.dataLayer as unknown[]).length, 1)
+  assert.deepEqual(scripts, [])
+  assert.equal((win as Record<string, unknown>).integGtmStarted, undefined)
+})
+
+test('analytics.ts keeps an identical copy of the check (it runs before the lazy gtm.ts chunk exists)', () => {
+  const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
+  const body = (s: string) => /\{\n {2}try \{\n[\s\S]*?\n {2}\} catch \{\n {4}return false\n {2}\}\n\}/.exec(s)?.[0].replace(/\bwin\b/g, 'w')
+  const a = body(src('analytics.ts').slice(src('analytics.ts').indexOf('function internalVisit')))
+  const g = body(src('gtm.ts').slice(src('gtm.ts').indexOf('export function internalVisit')))
+  assert.ok(a && g)
+  assert.equal(a, g)
+  assert.match(src('analytics.ts'), /w\.top !== w\.self\) return\n.*\n {2}if \(internalVisit\(w\)\) return\n {2}w\.dataLayer = /)
 })

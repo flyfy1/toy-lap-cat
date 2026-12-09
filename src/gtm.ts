@@ -55,6 +55,25 @@ export function errorText(name: string, file: string, line: number, col: number,
   }
 }
 
+/**
+ * Internal visits (the owner's own devices). `?internal=1` on any family page writes the cookie `integ_internal=1`
+ * for the whole of .integ.life (two years); `?internal=0` removes it. Returns true while the cookie is set: the
+ * page then loads neither GA nor the container and sends nothing. Every site's GA code calls this first, before
+ * it queues anything (sites that load this file lazily keep a copy of this function in their own GA code).
+ */
+export function internalVisit(win: Window = window): boolean {
+  try {
+    const flag = new URLSearchParams(win.location.search).get('internal')
+    const cookie = (value: string, age: number) =>
+      (win.document.cookie = `integ_internal=${value}; Domain=.integ.life; Path=/; Max-Age=${age}; SameSite=Lax; Secure`)
+    if (flag === '0') cookie('', 0)
+    else if (flag !== null) cookie('1', 63072000)
+    return /(?:^|;\s*)integ_internal=1(?:;|$)/.test(win.document.cookie)
+  } catch {
+    return false
+  }
+}
+
 let w: W | null = null
 let site: GtmSite | null = null
 let scrolled: number[] = []
@@ -94,7 +113,7 @@ export function gtmPage(page: GtmPage) {
 /** Call once, on the production host only, after the page's own gtag config + page_view are queued. */
 export function startGtm(s: GtmSite, win: Window = window) {
   const ww = win as W
-  if (!GTM_ID || ww.integGtmStarted || ww.top !== ww.self) return
+  if (!GTM_ID || ww.integGtmStarted || ww.top !== ww.self || internalVisit(ww)) return
   ww.integGtmStarted = true
   w = ww
   site = s
