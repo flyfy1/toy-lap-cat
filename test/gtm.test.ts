@@ -34,15 +34,12 @@ test('file downloads: extension and file name; a private site sends the extensio
   assert.equal(linkEvent('https://example.com/my-secret-note-link', 'notes.integ.life', true), null)
 })
 
-test('error text: type, message and file:line within 100 chars; a private site keeps the type only', () => {
-  assert.equal(
-    errorText('TypeError', 'x is not a function', 'https://knock.integ.life/assets/index-abc.js?v=1', 12, false),
-    'TypeError: x is not a function @index-abc.js:12',
-  )
-  assert.equal(errorText('TypeError', 'Uncaught TypeError: x', '', 0, false), 'TypeError: Uncaught TypeError: x')
-  assert.equal(errorText('TypeError', 'my private note text', 'https://notes.integ.life/a.js', 1, true), 'TypeError')
-  assert.equal(errorText('weird name!', 'boom', '', 0, false), 'Error: boom')
-  assert.ok(errorText('Error', 'y'.repeat(300), 'https://a.b/c.js', 3, false).length <= 100)
+test('error text: type and script file:line:col, never the message; a private site keeps the type only', () => {
+  assert.equal(errorText('TypeError', 'https://knock.integ.life/assets/index-abc.js?v=ZZMARKERZZ', 12, 345, false), 'TypeError @index-abc.js:12:345')
+  assert.equal(errorText('SyntaxError', '', 0, 0, false), 'SyntaxError')
+  assert.equal(errorText('TypeError', 'https://notes.integ.life/a.js', 1, 2, true), 'TypeError')
+  assert.equal(errorText('weird name ZZMARKERZZ!', 'not a url', 0, 0, false), 'Error')
+  assert.ok(errorText('Error', `https://a.b/${'y'.repeat(300)}.js`, 3, 4, false).length <= 100)
 })
 
 type Listener = (e: Record<string, unknown>) => void
@@ -99,10 +96,15 @@ test('startGtm: init push carries the page fields, the container loads once, uni
     { event: 'integ_scroll', integ_ev: { percent_scrolled: 50 } },
   ])
 
-  fire('error', { message: 'x is not a function', error: { name: 'TypeError' }, filename: 'https://knock.integ.life/assets/a.js', lineno: 7 })
-  fire('error', { message: 'x is not a function', error: { name: 'TypeError' }, filename: 'https://knock.integ.life/assets/a.js', lineno: 7 })
-  assert.deepEqual(dl[6], { event: 'integ_exception', integ_ev: { description: 'TypeError: x is not a function @a.js:7', fatal: 0 } })
+  const boom = { message: 'Unexpected token Z, "ZZMARKERZZ" is not valid JSON', error: { name: 'SyntaxError' }, filename: 'https://knock.integ.life/assets/a.js', lineno: 7, colno: 9 }
+  fire('error', boom)
+  fire('error', boom)
+  assert.deepEqual(dl[6], { event: 'integ_exception', integ_ev: { description: 'SyntaxError @a.js:7:9', fatal: 0 } })
   assert.equal(dl.length, 7)
+  fire('unhandledrejection', { reason: { name: 'AbortError', message: 'ZZMARKERZZ' } })
+  assert.deepEqual(dl[7], { event: 'integ_exception', integ_ev: { description: 'AbortError', fatal: 0 } })
+  dl.pop()
+  assert.ok(!JSON.stringify(dl).includes('ZZMARKERZZ'))
 
   gtmEvent('tool_use', { item: 'json-format', result: 'ok' })
   assert.deepEqual(dl[7], { event: 'integ_event', integ_ev: { name: 'tool_use', item: 'json-format', method: undefined, result: 'ok', value: undefined } })

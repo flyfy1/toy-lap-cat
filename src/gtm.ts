@@ -3,8 +3,9 @@
 // plain-JS port in integ-life-landing/docs/integ-gtm.js). Plan: second-brain docs/261209-gtm-tracking-plan.md.
 // Division of work: page_view and each site's own events stay on the page's gtag calls. This file never sends
 // page_view and never talks to GA itself: it only pushes plain objects; the container's GA4 event tags forward them.
-// Privacy: no query strings, no fragments, no user text. Link targets are host + path, errors are type + message
-// (public sites only); private sites (`private: true`) send neither link targets nor error messages.
+// Privacy: no query strings, no fragments, no user text. Link targets are host + path; errors are the error type
+// and script file:line:col, never the message; private sites (`private: true`) send no link targets, no file
+// names and only the error type.
 
 export const GTM_ID = 'GTM-WCW8475B' // "integ.life — all sites"; empty string turns the container off
 const ROLLUP_ID = 'G-S3SWEL5RC8'
@@ -39,18 +40,19 @@ export function linkEvent(href: string, host: string, priv: boolean, download = 
   return ['outbound_click', { link_domain: u.hostname, link_path: u.pathname.slice(0, 100) }]
 }
 
-/** `TypeError: x is not a function @main.js:12` cut to 100 chars; private sites keep the error type only. */
-export function errorText(name: string, message: string, file: string, line: number, priv: boolean): string {
+/**
+ * `TypeError @index-abc.js:12:345`: the error type and where it was thrown, never the message (engine messages
+ * quote the offending value, e.g. JSON.parse and RegExp errors carry the user's input). Private sites: type only.
+ */
+export function errorText(name: string, file: string, line: number, col: number, priv: boolean): string {
   const type = /^[A-Za-z]{1,30}$/.test(name) ? name : 'Error'
-  if (priv) return type
-  let at = ''
+  if (priv || !file) return type
   try {
-    if (file) at = ` @${new URL(file).pathname.split('/').pop()}:${line || 0}`
+    const script = (new URL(file).pathname.split('/').pop() || '').replace(/[^\w.-]/g, '').slice(0, 60)
+    return `${type} @${script}:${line || 0}:${col || 0}`
   } catch {
-    at = ''
+    return type
   }
-  const head = message.startsWith(type) ? message : `${type}: ${message}`
-  return (head.replace(/\s+/g, ' ').slice(0, 100 - at.length) + at).trim()
 }
 
 let w: W | null = null
@@ -152,18 +154,19 @@ export function startGtm(s: GtmSite, win: Window = window) {
 
   // JS errors, at most 3 different ones per page load
   const seen: string[] = []
-  const onError = (name: string, message: string, file: string, line: number) => {
-    const description = errorText(name, message, file, line, priv)
+  const onError = (name: string, file: string, line: number, col: number) => {
+    const description = errorText(name, file, line, col, priv)
     if (seen.length >= 3 || seen.includes(description)) return
     seen.push(description)
     push('exception', { description, fatal: 0 })
   }
   ww.addEventListener('error', (e) => {
-    if (e.message) onError(e.error?.name || 'Error', e.message, e.filename || '', e.lineno || 0)
+    // resource load errors (img, script) have no message and are not counted
+    if (e.message) onError(e.error?.name || 'Error', e.filename || '', e.lineno || 0, e.colno || 0)
   })
   ww.addEventListener('unhandledrejection', (e) => {
-    const r = e.reason as { name?: string; message?: string } | undefined
-    onError(r?.name || 'UnhandledRejection', String(r?.message || 'unhandled rejection'), '', 0)
+    const r = e.reason as { name?: string } | undefined
+    onError(typeof r?.name === 'string' ? r.name : 'UnhandledRejection', '', 0, 0)
   })
 
   // Web Vitals, one event when the page is first hidden
