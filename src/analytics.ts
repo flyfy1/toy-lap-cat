@@ -88,6 +88,12 @@ export function startAnalytics(toy: ToyId) {
     (m) => (eng = m.startEngage(toy, queued)),
     () => (queued.length = 0),
   )
+  // the family GTM container and the universal events (gtm.ts), another lazy chunk. It never sends page_view;
+  // it gets the same sanitized page fields as the page_view above.
+  import('./gtm').then(
+    (m) => m.startGtm({ ga_id: MEASUREMENT_ID, kind: 'toy', ...page }),
+    () => {},
+  )
 }
 
 /** Gameplay and share events (first touch, big moments, the share funnel). Numbers and fixed words only, never user text. */
