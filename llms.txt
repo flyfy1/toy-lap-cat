@@ -1,0 +1,91 @@
+# Lap Cat
+
+> A sleepy cat on a blanket. Stroke its fur and it leans in, slow-blinks and purrs, with sound and, on Android, a purr you can feel. The belly is a trap. A tiny cozy toy, no sign-up.
+
+Lap Cat (云撸猫 (zh-CN), Gato Mimoso (es), Chat Câlin (fr), なでなで猫 (ja)) is a free browser toy at https://purr.integ.life/ by Integ Life. It opens straight into play: no sign-up, no download, no ads, no tutorial. It works with a mouse or a touchscreen on phones, tablets and computers.
+
+## How to play
+
+1. Stroke the cat with your finger or mouse (on a computer, hold the button down and drag). The fur combs flat along your stroke, and ruffles if you go against it.
+2. The chin, the cheeks, behind the ears and the top of the head are the best spots: the cat leans in, closes its eyes and purrs. Stroking the back the way the fur grows is good too. Tap once to turn on the sound; on Android you also feel the purr through the finger touching the cat.
+3. It dislikes having its tail and paws touched and its fur stroked the wrong way, and it gets tired of the same spot after a while. Ears go back, then flat, the tail thumps and the purr stops: that is the warning before a swat.
+4. Keep it happy and it starts kneading the blanket ("making biscuits"). Pause while it is blissed out and it rolls over to show the belly. Touching it is a trap most of the time (paws grab, back feet kick), but about one time in six the belly rub is allowed.
+5. Leave it alone and it grooms, yawns and falls asleep. Ignore it for 20 seconds and it may push the glass off the blanket. The line under the cat is its review of your work as staff; "Cat tax" makes a receipt card to save or share.
+6. Give your cat a name and a coat (tabby, orange, tuxedo or black) with the paw button. They are added to the page link (?n=...&c=...), so a friend who opens it meets the same cat.
+
+## Facts
+
+- URL: https://purr.integ.life/
+- Price: free
+- Platforms: any modern web browser (desktop and mobile)
+- Languages: English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese), picked from the browser language (default English)
+- Sound: synthesised live with the Web Audio API; vibration on Android
+- Made by: Integ Life (https://integ.life/), first published 2026-11-25
+
+## FAQ
+
+**Can I pet a cat online for free?**
+Yes. Lap Cat is a free browser toy at purr.integ.life. Open it and stroke the cat with your finger or mouse; there is nothing to install and no account.
+
+**Does the cat really purr and vibrate?**
+Yes. Petting the head, cheeks or chin starts a purr that follows the cat's breathing. On Android phones the purr is also sent to the vibration motor, so you feel it through the finger that is touching the cat. iPhone browsers do not support web vibration.
+
+**Why did the cat grab my hand when I rubbed its belly?**
+Because the belly is a trap, as with many real cats. When it rolls over, touching the belly usually ends in a paw grab and bunny kicks. About one time in six it allows the belly rub. Nothing is lost either way; it lets go when you lift your finger.
+
+**Where does the cat like to be petted?**
+Chin, cheeks and the top of the head are best, and stroking the back in the direction of the fur. It dislikes its tail and paws being touched and fur stroked the wrong way. If you pet the same spot for too long it warns you with a twitching tail and flat ears before it swats.
+
+**Is Lap Cat free?**
+Yes. It is free, with no sign-up, no download and no ads. It runs in any modern browser on phones, tablets and computers.
+
+**Does it have sound and vibration?**
+Yes. The purr is synthesised live in the browser with the Web Audio API and follows the cat's breathing; there are no audio files to load (an optional recorded purr, public domain, only loads with ?purr=rec). On Android phones the purr is also felt as vibration while your finger is on the cat, and there is a sound on/off button; iPhone browsers do not support web vibration.
+
+**Which languages does it support?**
+English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese). The language is picked automatically from your browser settings; any other language falls back to English.
+
+**Who made it?**
+Integ Life (integ.life). Lap Cat is one of 36 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones, Roll It Out, Worry Walnuts, Snip and Unfold, Pass It Down, Unbothered, Sweep Up, Blow on It, Keep Cool, Wind It Up, Fogged Up, Thread the Needle, Clean Break, Tangled Again, Keep It Up, Still Up?, It'll Fit. More games are at games.integ.life.
+
+**Is any personal data collected?**
+No account and no personal data. At most, anonymous usage statistics (page views and play counts) are collected.
+
+## Related
+
+- [Charge Burst](https://charge.integ.life/): Hold to annoy a pufferfish until it puffs up and blows its spines off.
+- [Void Harvest](https://void.integ.life/): Your cursor is a black hole: swallow the socks, receipts, client emails and Monday. Sometimes it gives one sock back.
+- [Glass Smash](https://smash.integ.life/): Smash a pane of glass with the word you hate written on it.
+- [Chain Pop](https://pop.integ.life/): A sheet of parcel bubble wrap that never runs out. One bubble refuses to pop.
+- [Knock on Wood](https://knock.integ.life/): Tap a wooden fish. Merit +1.
+- [Squishy Bun](https://squish.integ.life/): Squeeze a soft mochi bun. It slowly forgives you.
+- [Scratch That](https://scratch.integ.life/): Scratch the silver off a card. Win a nap.
+- [Peel Off](https://peel.integ.life/): Peel the film off a brand-new phone. Then try to put the film down.
+- [Give It a Twirl](https://twirl.integ.life/): A new skirt on a dress form. Swipe to spin it and watch the hem fly out flat.
+- [Tablecloth Trick](https://yoink.integ.life/): Whip a silk tablecloth out from under Mum's bowls. Fast, or everything goes with it.
+- [Smooth as Silk](https://silk.integ.life/): A silk curtain at an open window. Drag it, let go, watch it fall back.
+- [Crispy Squish](https://crunch.integ.life/): Crack the fried crust off a squishy. Three minutes in the fryer, three seconds in your hand.
+- [Rubber Stamp](https://stamp.integ.life/): Swipe a memo away. The stamp does the rest.
+- [Perfect Pour](https://pour.integ.life/): Pour a beer at a night-market table. Hold to pour, tilt the glass, aim for seven parts beer to three parts foam.
+- [Light the Fuse](https://boom.integ.life/): Strike a match, carry the flame, light a string of firecrackers where they are banned.
+- [Zip It](https://zip.integ.life/): Pull a zip. Hear every tooth.
+- [Knife Skills](https://chop.integ.life/): A cleaver, a cucumber and a chef who grades how thin and even your slices are.
+- [The Middle Scoop](https://scoop.integ.life/): Half a watermelon and a spoon. Eat the middle scoop, or leave it for someone.
+- [Skipping Stones](https://skip.integ.life/): Skip stones across a lake at dusk. Skip the things you keep skipping.
+- [Roll It Out](https://roll.integ.life/): Roll out dumpling wrappers. Every stroke shapes the dough for good, and Mum names what you made.
+- [Worry Walnuts](https://pan.integ.life/): Circle your finger to roll a pair of collector's walnuts. One lap counts as a day; they darken for good.
+- [Snip and Unfold](https://snip.integ.life/): Cut a folded square of red paper, unfold it, and every cut is there eight times. Then it goes on the window under Grandma's.
+- [Pass It Down](https://clack.integ.life/): A Newton's cradle labelled with the org chart. Pull the boss; the middle does not move; only Me flies.
+- [Unbothered](https://stack.integ.life/): Stack mandarins labelled with your week on a capybara's flat head. It does not react. Not even when they fall.
+- [Sweep Up](https://sweep.integ.life/): Grandma's floor after the relatives leave. Sweep the seed shells into the dustpan, except the line in front of it, which never goes in.
+- [Blow on It](https://cart.integ.life/): The cartridge will not start. Take it out, blow on the contacts, push it back in, switch on. It works. Nobody knows why.
+- [Keep Cool](https://fan.integ.life/): Relatives' questions land on the desk as paper tags. Spread the folding fan, wave them away, slap it shut.
+- [Wind It Up](https://hop.integ.life/): Wind a tin frog and let go. Three turns stops it on the chalk line down the school desk; more and your deskmate complains.
+- [Fogged Up](https://fog.integ.life/): Draw on a fogged bus window in the evening rush. The water runs down through your drawing, and the fog grows back.
+- [Thread the Needle](https://thread.integ.life/): Grandma says your eyes are young. Bring the shaking thread end slowly to the eye of the needle.
+- [Clean Break](https://split.integ.life/): Pull a pair of disposable chopsticks apart. Where you hold and how fast you pull decide the break: clean, or one fat, one thin.
+- [Tangled Again](https://knot.integ.life/): Wired earphones in a tangle on a metro bench. Drag the bends until nothing crosses; three seconds in a pocket and they are tangled again.
+- [Keep It Up](https://kick.integ.life/): Ten minutes between classes. Tap under the falling feather shuttlecock to kick it back up, and keep the count going.
+- [Still Up?](https://sneak.integ.life/): Reading on your phone under the quilt. Hold to read, and go dark when the corridor light comes on under the door.
+- [It'll Fit](https://pack.integ.life/): Packing the car boot at the end of the New Year visit. Every time you slam it shut, Mum brings one more thing.
+- [Integ Games](https://games.integ.life/): more browser games
