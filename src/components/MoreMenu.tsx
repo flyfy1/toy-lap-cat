@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { t, type ToyId } from '../i18n'
+import { store, subscribe } from '../share'
 import { ShareButton } from './ShareButton'
 import { IconClose, IconGrid } from './Icons'
 
@@ -8,6 +9,9 @@ import { IconClose, IconGrid } from './Icons'
 let close = () => {}
 const loadPanel = () => import('./MorePanel')
 const MorePanel = lazy(() => loadPanel().catch(() => (close(), { default: (() => null) as unknown as typeof import('./MorePanel').default })))
+/** The Integ.Life family pill (switcher + language) above Share / More: its own chunk with the @integ-life/ui code
+ *  and CSS, so the toy paints first; if it cannot load, there is simply no pill. */
+const FamilyPill = lazy(() => import('./FamilyPill').catch(() => ({ default: (() => null) as unknown as typeof import('./FamilyPill').default })))
 
 /** Light toys (pale backgrounds) get dark-ink pills. */
 export const LIGHT_TOYS: ToyId[] = ['purr', 'pop', 'squish', 'peel', 'crunch', 'twirl', 'yoink', 'silk', 'scoop', 'chop', 'pan', 'roll', 'snip', 'sweep', 'hop', 'split', 'knot', 'kick', 'pack']
@@ -19,6 +23,8 @@ export const pillClass = (toy: ToyId) =>
 export function MoreMenu({ current }: { current: ToyId }) {
   const [open, setOpen] = useState(false)
   close = () => setOpen(false)
+  // the merit slip (Slip.tsx, fixed bottom-[68px] right-3) slides in where the family pill stands: the pill steps aside
+  const slip = useSyncExternalStore(subscribe, () => store.slip, () => store.slip)
   useEffect(() => {
     const go = () => void loadPanel().catch(() => {})
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 })
@@ -29,6 +35,11 @@ export function MoreMenu({ current }: { current: ToyId }) {
       {open && (
         <Suspense fallback={null}>
           <MorePanel current={current} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
+      {!open && !slip && (
+        <Suspense fallback={null}>
+          <FamilyPill toy={current} light={LIGHT_TOYS.includes(current)} />
         </Suspense>
       )}
       <div className="flex gap-2">

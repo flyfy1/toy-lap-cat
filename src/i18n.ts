@@ -50,7 +50,38 @@ function match(raw: string | null | undefined): Locale | null {
   return LOCALES.find((l) => l.toLowerCase() === v || v.startsWith(l.toLowerCase() + '-')) ?? null
 }
 
+/** The language picked in the family pill (FamilyPill.tsx): a toy_lang cookie on .integ.life, so it follows the
+ *  player from toy to toy, with a localStorage copy for hosts outside integ.life (localhost, previews). */
+const LANG_KEY = 'toy_lang'
+function chosen(): Locale | null {
+  try {
+    const m = new RegExp(`(?:^|;\\s*)${LANG_KEY}=([^;]+)`).exec(document.cookie)
+    if (m) return match(decodeURIComponent(m[1]))
+  } catch {
+    /* no cookies */
+  }
+  try {
+    return match(localStorage.getItem(LANG_KEY))
+  } catch {
+    return null
+  }
+}
+
+/** Keep a language for every toy and reload (the text is picked once, at load). */
+export function chooseLocale(next: Locale) {
+  const domain = location.hostname.endsWith('integ.life') ? '; domain=.integ.life' : ''
+  document.cookie = `${LANG_KEY}=${encodeURIComponent(next)}; path=/; max-age=31536000; samesite=lax${domain}`
+  try {
+    localStorage.setItem(LANG_KEY, next)
+  } catch {
+    /* ignore */
+  }
+  location.reload()
+}
+
 function detect(): Locale {
+  const picked = typeof document === 'undefined' ? null : chosen()
+  if (picked) return picked
   for (const l of navigator.languages?.length ? navigator.languages : [navigator.language]) {
     const m = match(l)
     if (m) return m
